@@ -176,6 +176,16 @@ td select{padding:3px 6px;font-size:13px}
 .seg button{background:none;border:0;padding:6px 12px;color:var(--muted)}
 .seg button.on{background:var(--khaki);color:var(--ink)}
 .t-green{color:var(--green)}
+.sys-row{display:flex;flex-wrap:wrap;align-items:stretch}
+.sys-row .stat b{font-size:22px}
+.sys-row .act{display:flex;align-items:center;padding:12px 18px;margin-left:auto}
+.ulist{list-style:none;margin:0 0 10px;padding:0}
+.ulist li{padding:7px 0;border-bottom:1px solid var(--line);font-size:14px;display:flex;gap:10px}
+.ulist li b{font-weight:400;min-width:0;flex:1}
+.ulist li em{font-style:normal;color:var(--muted);font-size:13px;text-align:right}
+.ulist .ok{color:var(--green)}.ulist .no{color:var(--red)}
+.howto{margin:0 0 10px;padding-left:20px;font-size:14px;color:var(--muted)}
+.howto li{margin:4px 0}.howto b{color:var(--text);font-weight:400}
 nav button.install{color:var(--khaki)}
 .upd{position:sticky;top:0;z-index:15;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;padding:10px 16px;background:var(--panel2);border-bottom:2px solid var(--khaki)}
 .upd span{font-size:14px}
@@ -257,8 +267,8 @@ nav button.install{color:var(--khaki)}
 
 <script>
 /* ===== ตั้งค่าแอปบน GitHub Pages: วางลิงก์เว็บแอป (ลงท้ายด้วย /exec) ไว้ในเครื่องหมายคำพูดด้านล่าง ===== */
-const API_URL = 'https://script.google.com/macros/s/AKfycbwyQETZpzK37lHCKJOdxwjU6g2H_G-9nslXikavNJ2oTq8hjSMD21fE59WNqRu9M1kcRw/exec';
-const APP_VERSION = '1.3.0';   // เวลาอัปเดตแอป ให้เปลี่ยนเลขนี้และเลขใน version.json ให้ตรงกัน
+let API_URL = 'วางลิงก์เว็บแอปตรงนี้';   // เว้นไว้ได้ ถ้ามีไฟล์ config.json บน GitHub
+const APP_VERSION = '1.4.0';   // เวลาอัปเดตแอป ให้เปลี่ยนเลขนี้และเลขใน version.json ให้ตรงกัน
 /* ======================================================================================== */
 
 const SECTIONS = [
@@ -286,7 +296,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','
 
 /* ---------- server ---------- */
 const IN_GOOGLE = !!(window.google && google.script && google.script.run);
-const HAS_API = /^https:\/\/script\.google\.com\//.test(API_URL);
+let HAS_API = /^https:\/\/script\.google\.com\//.test(API_URL);
 function getKey(){ try { return localStorage.getItem('so_key') || ''; } catch(e){ return ''; } }
 function setKey(k){ try { k ? localStorage.setItem('so_key', k) : localStorage.removeItem('so_key'); } catch(e){} }
 
@@ -358,10 +368,11 @@ function render(){
     `<button class="${view==='overview'?'on':''}" onclick="go('overview')"><i>00</i>ภาพรวม</button>` +
     SECTIONS.map(s => `<button style="--c:${s.color}" class="${view===s.key?'on':''}" onclick="go('${s.key}')"><i>${s.code}</i>${s.name}</button>`).join('') +
     `<span style="margin-left:auto"></span>` +
+    `<button class="${view==='system'?'on':''}" onclick="go('system')">⚙ ระบบ</button>` +
     (!IN_GOOGLE && !isStandalone() ? `<button class="install" onclick="installApp()">⬇ ติดตั้งแอป</button>` : '') +
     `<button title="ตรวจหาเวอร์ชันใหม่" onclick="checkUpdate(true)">v${APP_VERSION}</button>` +
     (IN_GOOGLE ? '' : `<button onclick="if(confirm('ออกจากระบบในเครื่องนี้?'))logout()">ออกจากระบบ</button>`);
-  if (view === 'overview') renderOverview(); else renderSection(view);
+  if (view === 'overview') renderOverview(); else if (view === 'system') renderSystem(); else renderSection(view);
 }
 
 function renderOverview(){
@@ -930,7 +941,9 @@ document.addEventListener('drop', e => {
     if ($('#impZone')) return impFile(files[0]);
     return;
   }
-  if (view === 'overview') return toast('เข้าหน้าส่วนงานก่อน แล้วค่อยวางไฟล์', true);
+  const pkg = files.find(f => /\.json$/i.test(f.name));
+  if (pkg) { if (view !== 'system') go('system'); pkgFile(pkg); return; }
+  if (view === 'overview' || view === 'system') return toast('เข้าหน้าส่วนงานก่อน แล้วค่อยวางไฟล์', true);
   const sheet = files.find(isSheetFile);
   if (sheet) { openImport(view); impFile(sheet); return; }
   editTask(null, view); addPending(files);
@@ -1411,22 +1424,134 @@ if (!IN_GOOGLE) {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(false); });
 }
 
+
+/* ================= หน้า ⚙ ระบบ: อัปเดตเวอร์ชันในแอป ================= */
+const MANIFEST = "{\n  \"timeZone\": \"Asia/Bangkok\",\n  \"dependencies\": {},\n  \"exceptionLogging\": \"STACKDRIVER\",\n  \"runtimeVersion\": \"V8\",\n  \"oauthScopes\": [\n    \"https://www.googleapis.com/auth/spreadsheets\",\n    \"https://www.googleapis.com/auth/drive\",\n    \"https://www.googleapis.com/auth/script.external_request\",\n    \"https://www.googleapis.com/auth/script.container.ui\",\n    \"https://www.googleapis.com/auth/script.projects\",\n    \"https://www.googleapis.com/auth/script.deployments\"\n  ],\n  \"webapp\": {\n    \"executeAs\": \"USER_DEPLOYING\",\n    \"access\": \"ANYONE_ANONYMOUS\"\n  }\n}\n";
+let PKG = null, UPD_RES = null, UPD_ST = null;
+function renderSystem(){
+  const st = UPD_ST || {};
+  $('#main').innerHTML = `
+  <div class="sec-head" style="--c:var(--khaki)"><div><div class="eyebrow">SYSTEM</div><h2>ระบบและการอัปเดต</h2></div></div>
+  <section class="panel"><div class="panel-head"><h3>เวอร์ชัน</h3></div>
+    <div class="sys-row">
+      <div class="stat"><b>v${APP_VERSION}</b><span>แอปที่เปิดอยู่</span></div>
+      <div class="stat"><b>${st.siteVersion ? 'v' + esc(st.siteVersion) : '–'}</b><span>บน GitHub</span></div>
+      <div class="act"><button class="btn" onclick="checkUpdate(true)">ตรวจหาเวอร์ชันใหม่</button></div>
+    </div></section>
+  <section class="panel"><div class="panel-head"><h3>ติดตั้งอัปเดต</h3></div><div class="attach" style="padding-top:14px" id="pkgZone">${pkgBody()}</div></section>
+  <section class="panel"><div class="panel-head"><h3>เชื่อมต่อ GitHub · ตั้งครั้งเดียว</h3><span class="dim">${UPD_ST ? (st.hasToken ? '<span class="t-green">● เชื่อมต่อแล้ว</span>' : '<span class="t-amber">● ยังไม่ได้ใส่ token</span>') : 'กำลังตรวจ…'}</span></div>
+    <div class="form">
+      <label>ชื่อบัญชี GitHub<input id="ghOwner" value="${esc(st.owner || 'SHADOW-OPS248')}"></label>
+      <label>ชื่อ repository<input id="ghRepo" value="${esc(st.repo || 'shadow-ops')}"></label>
+      <label class="full">GitHub token ${st.hasToken ? '(ใส่ไว้แล้ว เว้นว่างถ้าไม่เปลี่ยน)' : ''}
+        <div style="display:flex;gap:6px"><input id="ghToken" type="password" autocomplete="off" style="flex:1" placeholder="github_pat_…">
+        <button class="btn" type="button" onclick="const k=$('#ghToken');k.type=k.type==='password'?'text':'password'">👁</button></div></label>
+    </div>
+    <div class="attach"><ol class="howto">
+      <li>เปิด <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">หน้าสร้าง token ของ GitHub</a> (ล็อกอินบัญชี ${esc(st.owner || 'SHADOW-OPS248')})</li>
+      <li>Token name: <b>SHADOW OPS</b> · Expiration: <b>366 days</b></li>
+      <li>Repository access: <b>Only select repositories</b> → เลือก <b>${esc(st.repo || 'shadow-ops')}</b></li>
+      <li>Permissions → Repository permissions → <b>Contents: Read and write</b></li>
+      <li>กด <b>Generate token</b> คัดลอก (ขึ้นต้น github_pat_) มาวางด้านบน แล้วกดบันทึก</li></ol>
+      <button class="primary" onclick="saveGh()">บันทึกและทดสอบ</button></div></section>
+  <section class="panel"><div class="panel-head"><h3>อัปเดตโค้ด Apps Script อัตโนมัติ · ตั้งครั้งเดียว</h3><span class="dim" id="saState"></span></div>
+    <div class="attach" style="padding-top:12px"><ol class="howto">
+      <li>เปิด <a href="https://script.google.com/home/usersettings" target="_blank" rel="noopener">การตั้งค่า Apps Script</a> แล้วเปิดสวิตช์ <b>Google Apps Script API</b></li>
+      <li>ในโปรเจกต์ Apps Script กดรูปเฟือง <b>การตั้งค่าโปรเจ็กต์</b> → ติ๊ก <b>แสดงไฟล์ Manifest "appsscript.json" ในเครื่องมือแก้ไข</b></li>
+      <li>กลับไปหน้าเครื่องมือแก้ไข เปิดไฟล์ <b>appsscript.json</b> ลบของเดิม วางที่คัดลอกจากปุ่มด้านล่าง แล้วกดบันทึก</li>
+      <li>รันฟังก์ชัน <b>ดูรหัสเข้าใช้</b> อีกครั้ง แล้วกดอนุญาตสิทธิ์ใหม่</li>
+      <li>ทำเวอร์ชันใหม่ของเว็บแอปเป็นครั้งสุดท้าย แล้วกดปุ่ม ทดสอบ ด้านล่าง</li></ol>
+      <div class="acts" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="copyText(MANIFEST)">คัดลอก appsscript.json</button><button class="primary" onclick="testSA()">ทดสอบ</button></div></div></section>`;
+  if (!UPD_ST) loadUpdStatus();
+}
+function loadUpdStatus(){
+  callX(true, 'updateStatus').then(r => { UPD_ST = r; if (view === 'system') renderSystem(); })
+    .catch(e => { UPD_ST = {}; if (view === 'system') { renderSystem(); toast('ตรวจสถานะไม่ได้: ' + e.message, true); } });
+}
+function saveGh(){
+  call('setUpdateConfig', {owner: $('#ghOwner').value.trim(), repo: $('#ghRepo').value.trim(), token: $('#ghToken').value.trim()})
+    .then(r => { UPD_ST = r; renderSystem(); toast(r.hasToken ? 'เชื่อมต่อ GitHub สำเร็จ' : 'บันทึกแล้ว'); }).catch(() => {});
+}
+function testSA(){
+  const el = $('#saState'); if (el) el.textContent = 'กำลังทดสอบ…';
+  callX(true, 'testScriptApi').then(r => { const e = $('#saState'); if (e) e.innerHTML = '<span class="t-green">● พร้อมอัปเดตอัตโนมัติ</span>'; toast('พร้อม · พบไฟล์ ' + r.files.length + ' ไฟล์'); })
+    .catch(e => { const x = $('#saState'); if (x) x.innerHTML = '<span class="t-amber">● ' + esc(e.message) + '</span>'; });
+}
+function pkgBody(){
+  if (UPD_RES) {
+    const bad = UPD_RES.steps.filter(s => !s.ok).length;
+    return `<div><b>${bad ? 'ติดตั้งเสร็จบางส่วน' : 'ติดตั้ง v' + esc(UPD_RES.version) + ' สำเร็จ'}</b></div>
+      <ul class="ulist">${UPD_RES.steps.map(s => `<li><span class="${s.ok?'ok':'no'}">${s.ok?'✓':'✗'}</span><b>${esc(s.name)}</b><em>${esc(s.detail)}</em></li>`).join('')}</ul>
+      <div class="dim" style="margin-bottom:10px">GitHub จะเผยแพร่ภายใน 1–2 นาที จากนั้นแอปทุกเครื่องจะขึ้นแถบ “มีเวอร์ชันใหม่” ${bad ? 'ขั้นที่มี ✗ ให้แก้ตามข้อความ แล้วติดตั้งไฟล์เดิมซ้ำได้' : ''}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">${IN_GOOGLE ? '' : '<button class="primary" onclick="doUpdate()">โหลดเวอร์ชันใหม่ตอนนี้</button>'}<button class="btn" onclick="UPD_RES=null;refreshPkg()">ติดตั้งไฟล์อื่น</button></div>`;
+  }
+  if (!PKG) return `<label class="dz" style="padding:34px 16px" ondragover="event.preventDefault();this.classList.add('hot')" ondragleave="this.classList.remove('hot')">
+      ลากไฟล์อัปเดต <b>shadow-ops-update-….json</b> มาวางตรงนี้ หรือ <u>เลือกไฟล์</u>
+      <input type="file" accept=".json,application/json" hidden onchange="if(this.files[0])pkgFile(this.files[0]);this.value=''"></label>`;
+  const names = Object.keys(PKG.files);
+  const older = !newer(PKG.version, APP_VERSION);
+  return `<div style="margin-bottom:8px">ไฟล์อัปเดต <b>v${esc(PKG.version)}</b>${PKG.notes ? ' · ' + esc(PKG.notes) : ''}</div>
+    <ul class="ulist">${names.map(n => `<li><span class="dim">•</span><b>${esc(n)}</b><em>${n === 'Code.gs' ? 'โค้ด Apps Script' : n === 'index.html' ? 'แอป + Apps Script' : 'GitHub'}</em></li>`).join('')}</ul>
+    ${older ? `<div class="t-amber" style="margin-bottom:10px">เวอร์ชันนี้ไม่ใหม่กว่าที่ใช้อยู่ (v${APP_VERSION}) ติดตั้งซ้ำได้ถ้าต้องการ</div>` : ''}
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" onclick="installPkg()">ติดตั้งอัปเดต</button><button class="btn" onclick="PKG=null;refreshPkg()">ยกเลิก</button></div>`;
+}
+function refreshPkg(){ const z = $('#pkgZone'); if (z) z.innerHTML = pkgBody(); }
+async function pkgFile(f){
+  try {
+    const j = JSON.parse(await f.text());
+    if (j.app !== 'SHADOW OPS' || !j.version || !j.files) throw new Error('ไม่ใช่ไฟล์อัปเดตของ SHADOW OPS');
+    PKG = j; UPD_RES = null; refreshPkg();
+  } catch(e) { toast('เปิดไฟล์อัปเดตไม่ได้: ' + e.message, true); }
+}
+function installPkg(){
+  if (!PKG) return;
+  toast('กำลังติดตั้ง อาจใช้เวลา 1 นาที…');
+  call('installUpdate', PKG).then(r => { UPD_RES = r; PKG = null; UPD_ST = null; refreshPkg(); loadUpdStatus(); }).catch(() => {});
+}
+
 /* ---------- start ---------- */
 function showLogin(msg){
   $('#nav').innerHTML = '';
   ['aiFab','aiMini','aiPanel'].forEach(id => { const el = document.getElementById(id); if (el) el.remove(); });
-  $('#main').innerHTML = `<form class="login" onsubmit="event.preventDefault();login(this.code.value)">
-    <h3>ACCESS</h3><p>${esc(msg || 'กรอกรหัสเข้าใช้ (ดูได้ในแผ่นงาน “ตั้งค่า” แถว accessKey)')}</p>
-    <input name="code" inputmode="numeric" autocomplete="off" required autofocus>
+  $('#main').innerHTML = `<form class="login" onsubmit="event.preventDefault();login(this.code.value, this.api && this.api.value)">
+    <h3>ACCESS</h3><p>${esc(msg || 'กรอกรหัสเข้าใช้')}</p>
+    ${HAS_API ? '' : `<input name="api" placeholder="ลิงก์เว็บแอป …/exec" autocomplete="off" required style="font-size:14px;letter-spacing:0;text-align:left">`}
+    <input name="code" type="password" placeholder="รหัสเข้าใช้" autocomplete="current-password" autocapitalize="off" spellcheck="false" required autofocus>
     <button class="primary">เข้าสู่ระบบ</button></form>`;
 }
-function login(code){ setKey(code.trim()); call('getAll').then(setData).catch(()=>{}); }
+function login(code, api){
+  if (!HAS_API) {
+    api = String(api || '').trim();
+    if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(api)) return toast('ลิงก์เว็บแอปต้องขึ้นต้น https://script.google.com/macros/s/ และลงท้าย /exec', true);
+    API_URL = api; HAS_API = true; try { localStorage.setItem('so_api', api); } catch(e) {}
+  }
+  setKey(code.trim()); call('getAll').then(setData).catch(()=>{});
+}
 function logout(){ setKey(''); D = null; showLogin(); }
 
-if (IN_GOOGLE) call('getAll').then(setData);
-else if (!HAS_API) $('#main').innerHTML = '<div class="boot"><b>SHADOW OPS</b>ยังไม่ได้ใส่ลิงก์เว็บแอปใน API_URL ของไฟล์ index.html</div>';
-else if (!getKey()) showLogin();
-else call('getAll').then(setData).catch(()=>{});
+function bootError(msg){
+  if (D) return;
+  $('#main').innerHTML = `<div class="boot"><b>SHADOW OPS</b>เชื่อมต่อข้อมูลไม่สำเร็จ<br>
+    <div style="margin:14px auto;max-width:560px;padding:12px;border:1px solid var(--red);color:var(--text);text-align:left;font-size:14px;word-break:break-word">${esc(msg)}</div>
+    <button class="primary" onclick="location.reload()">ลองใหม่</button></div>`;
+}
+function boot(){
+  const slow = setTimeout(() => bootError('รอนานเกิน 40 วินาที เซิร์ฟเวอร์ยังไม่ตอบ ลองเปิด Apps Script → การดำเนินการ (Executions) ดูว่ามี getAll ล้มเหลวหรือไม่'), 40000);
+  callX(true, 'getAll').then(d => { clearTimeout(slow); setData(d); })
+    .catch(e => { clearTimeout(slow); if (e && e.message === 'KEY') return; bootError(String(e && e.message || e)); });
+}
+async function start(){
+  if (IN_GOOGLE) return boot();
+  try {
+    const r = await fetch('config.json?t=' + Date.now(), {cache:'no-store'});
+    if (r.ok) { const j = await r.json(); if (/^https:\/\/script\.google\.com\//.test(j.apiUrl || '')) API_URL = j.apiUrl; }
+  } catch(e) {}
+  if (!/^https:\/\/script\.google\.com\//.test(API_URL)) { try { API_URL = localStorage.getItem('so_api') || API_URL; } catch(e) {} }
+  HAS_API = /^https:\/\/script\.google\.com\//.test(API_URL);
+  if (!HAS_API || !getKey()) showLogin();
+  else boot();
+}
+start();
 
 if (!IN_GOOGLE && 'serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js').catch(()=>{});

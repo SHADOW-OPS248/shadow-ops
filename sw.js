@@ -1,5 +1,5 @@
 // SHADOW OPS — เก็บหน้าแอปไว้ในเครื่อง ให้เปิดได้เร็ว (ข้อมูลยังดึงจาก Google ทุกครั้ง)
-const CACHE = 'shadow-ops-v3';
+const CACHE = 'shadow-ops-v4';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
