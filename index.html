@@ -14,7 +14,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Sarabun:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#0a0c0a;--panel:#121611;--panel2:#181d16;--line:#252b22;--line2:#363e31;
@@ -272,6 +272,7 @@ td select{padding:3px 6px;font-size:13px}
 .seg{display:inline-flex;border:1px solid var(--line2)}
 .seg button{background:none;border:0;padding:6px 12px;color:var(--muted)}
 .seg button.on{background:var(--khaki);color:var(--ink)}
+.seg{max-width:100%;overflow-x:auto}.seg button{white-space:nowrap;flex:none}
 .t-green{color:var(--green)}
 .sys-row{display:flex;flex-wrap:wrap;align-items:stretch}
 .sys-row .stat b{font-size:22px}
@@ -362,6 +363,146 @@ input,select,textarea{border-radius:2px}
 .act-ai .row{display:flex;gap:6px;margin-top:6px}
 .act-ai.done{border-color:var(--green)}.act-ai.done b{color:var(--green)}
 .act-ai.fail{border-color:var(--red)}
+
+/* ----- ส่วนหัวหน้าส่วนงาน + เลือกเดือน ----- */
+.sec-head{align-items:flex-end}
+.sec-sum .eyebrow{margin-bottom:2px}
+.sec-sum p{margin:0;color:var(--muted);font-size:14px}
+.sec-sum p b{color:var(--text);font-weight:500}
+.mnav{display:inline-flex;align-items:center;gap:4px}
+.mnav button:not(.ghost){background:none;border:1px solid var(--line2);color:var(--text);width:32px;height:32px}
+.mnav b{font:600 14px var(--disp);min-width:128px;text-align:center}
+.panel-head .mnav{margin-right:auto}
+.panel-head h3 + .mnav{margin-left:6px}
+.ib.show{display:inline-flex}
+.s1x{color:var(--red)}
+.t-khaki{color:var(--khaki)}
+.modal.wide{max-width:900px}
+/* ----- ทะเบียนบุคคลจ่ายตรง ----- */
+.ptabs{margin:12px 16px 4px;flex-wrap:wrap}
+.paychip{display:inline-block;font-size:12px;border:1px solid var(--line2);padding:0 7px;margin:1px 0;white-space:nowrap}
+.fgroup{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 12px;border:1px solid var(--line);border-left:3px solid var(--green);padding:10px 12px 12px;align-items:start}
+.fgroup.out{border-left-color:var(--amber)}
+.fgroup > b{grid-column:1/-1;font-weight:500;color:var(--text);font-size:13px}
+.fgroup > b + .dim{display:none}
+.paytab{padding:0 18px 12px}
+.paytab .lbl,.attach .lbl{font-size:12px;color:var(--muted);margin-bottom:6px}
+.paytab td{padding:4px 6px}.paytab th{padding:6px}
+.paytab input{width:100%;font-size:13px;padding:5px 7px}
+.paytab .x{background:none;border:0;color:var(--muted);font-size:18px}
+.ftag{font-size:11px;color:var(--blue);border:1px solid var(--line2);padding:0 6px;white-space:nowrap}
+@media (max-width:700px){.fgroup{grid-template-columns:1fr 1fr}}
+/* ----- เครื่องคิดเลข ----- */
+.calc-panel{position:fixed;top:0;right:0;bottom:0;z-index:21;width:360px;max-width:100vw;background:var(--panel);border-left:1px solid var(--line2);box-shadow:-18px 0 40px rgba(0,0,0,.5);display:none;flex-direction:column}
+.calc-panel.on{display:flex}
+.calc-head{display:flex;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.calc-head b{flex:1;font:600 15px var(--disp);letter-spacing:.04em}
+.calc-head button{background:none;border:1px solid var(--line2);color:var(--text);width:32px;height:32px}
+.calc-tabs{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}
+.calc-tabs button{background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:9px 0;font-size:13.5px}
+.calc-tabs button.on{color:var(--text);border-bottom-color:var(--khaki)}
+.calc-body{flex:1;overflow-y:auto;padding:14px}
+.calc-scr{background:var(--bg);border:1px solid var(--line2);padding:8px 12px 10px;margin-bottom:10px}
+.calc-scr input{width:100%;border:0;background:none;padding:0;font:500 16px var(--disp);color:var(--muted);text-align:right;outline:none!important}
+.calc-res{font:600 34px/1.15 var(--disp);text-align:right;font-variant-numeric:tabular-nums;color:var(--khaki);overflow-x:auto;white-space:nowrap}
+.calc-res.err{color:var(--muted)}
+.calc-word{display:flex;gap:6px;align-items:baseline;justify-content:flex-end;font-size:13px;min-height:20px;text-align:right}
+.calc-word span{flex:1}
+.calc-fx{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-bottom:6px}
+.calc-fx button{background:var(--panel2);border:1px solid var(--line);color:var(--muted);font-size:11.5px;padding:6px 0;white-space:nowrap}
+.calc-fx button:hover{color:var(--text);border-color:var(--line2)}
+.calc-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.calc-keys button{background:var(--panel2);border:1px solid var(--line);font:500 20px var(--disp);height:52px}
+.calc-keys button:hover{border-color:var(--muted)}
+.calc-keys button:active{transform:translateY(1px)}
+.calc-keys .op{color:var(--khaki)}
+.calc-keys .fn{color:var(--red);font-size:17px}
+.calc-keys .eq{background:var(--khaki);color:var(--ink);border-color:var(--khaki)}
+.calc-tape-h{display:flex;justify-content:space-between;align-items:center;margin:14px 0 4px;font-size:12px;color:var(--muted)}
+.calc-tape{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.calc-tape button{display:flex;justify-content:space-between;gap:10px;background:none;border:0;border-bottom:1px dashed var(--line);padding:6px 2px;text-align:left;font-size:13px;color:var(--muted)}
+.calc-tape button b{color:var(--text);font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+.calc-tape button:hover b{color:var(--khaki)}
+.calc-tape span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.calc-area{width:100%;min-height:150px;font-variant-numeric:tabular-nums;resize:vertical}
+.calc-stats{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);margin:10px 0 6px}
+.calc-stats div{background:var(--bg);padding:8px 10px;display:flex;flex-direction:column}
+.calc-stats span,.calc-rows span{font-size:12px;color:var(--muted)}
+.calc-stats b{font:600 17px var(--disp)}
+.calc-lbl{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);margin-bottom:10px}
+.calc-lbl input{font-size:16px;color:var(--text)}
+.calc-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.calc-rows{display:flex;flex-direction:column;border-top:1px solid var(--line);margin-bottom:10px}
+.calc-rows div{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.calc-rows b{grid-column:1;font-weight:500}
+.calc-rows button{grid-row:1/3;grid-column:2;align-self:center}
+@media (max-width:560px){.calc-panel{top:auto;height:88vh;width:100vw;border-left:0;border-top:2px solid var(--khaki)}}
+/* ----- งานเอกสาร ----- */
+.tpls{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;padding:14px 16px}
+.tpls button{background:var(--bg);border:1px solid var(--line2);border-top:3px solid var(--khaki);padding:12px 14px;text-align:left;min-height:70px}
+.tpls button:hover{background:var(--panel2)}
+.tpls b{display:block;font-weight:500}.tpls span{font-size:12px;color:var(--muted)}
+.doc-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.doc-title{flex:1;display:flex;align-items:center;gap:10px;min-width:200px}
+.doc-title b{font:600 18px var(--disp);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.doc-wrap{display:grid;grid-template-columns:minmax(340px,440px) minmax(0,1fr);gap:16px;align-items:start}
+.doc-form .panel:first-child{margin-top:0}
+.doc-form .form{padding:12px 14px}
+.doc-form textarea{min-height:240px;font-size:14px;line-height:1.7}
+.chkl{flex-direction:row!important;align-items:center;gap:8px!important;color:var(--text)!important;font-size:13px!important}
+.chkl input{accent-color:var(--khaki)}
+.dt{display:flex;gap:6px}.dt input{flex:1}.dt select{width:auto;font-size:13px}
+.doc-prev{position:sticky;top:84px}
+.prev-h{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px}
+.paper-box{position:relative;overflow:hidden}
+.paper{background:#fff;color:#000;transform-origin:top left;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+.review-box{padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.rlink{display:flex;gap:6px}.rlink input{flex:1;font-size:12px;color:var(--muted)}
+.btn.line{background:#06c755;border-color:#06c755;color:#fff;text-decoration:none;display:inline-flex;align-items:center}
+.rlog{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.rlog li{border-left:3px solid var(--line2);padding:2px 0 2px 10px;font-size:13px}
+.rlog li.bad{border-left-color:var(--red)}.rlog li.ok{border-left-color:var(--green)}
+.rlog li div span{color:var(--muted);font-size:12px;margin-left:8px}
+.rlog li p{margin:3px 0 0;white-space:pre-wrap;color:var(--text)}
+.rv-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.rv-top > div{flex:1}.rv-top h2{margin:0;font:600 22px var(--disp)}
+.rv-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:16px;align-items:start}
+.review-mode .shell{grid-template-columns:minmax(0,1fr)}.review-mode .rail,.review-mode .tb-search{display:none!important}
+.review-mode .ai-fab,.review-mode .ai-mini,.review-mode .ib:not(.show){display:none!important}
+@media (max-width:1100px){.doc-wrap,.rv-grid{grid-template-columns:minmax(0,1fr)}.doc-prev{position:static}}
+/* ----- ตัวเอกสาร (หน่วยเป็น cm/pt ใช้ทั้งหน้าจอและตอนพิมพ์) ----- */
+.doc{font-family:'Sarabun','TH Sarabun New',sans-serif;line-height:1.55;color:#000;word-wrap:break-word}
+.doc p{margin:0}
+.doc .garuda{display:block}
+.doc .garuda.ph{display:grid;place-items:center;border:1px dashed #bbb;color:#aaa;font-size:8pt}
+.doc .mhead{position:relative;min-height:1.5cm;display:flex;align-items:center;justify-content:center;margin-bottom:.25em}
+.doc .mhead .garuda{position:absolute;left:0;top:0}
+.doc .mtitle{font-size:1.81em;font-weight:700;line-height:1.2}
+.doc .hd{font-size:1.25em;font-weight:700;margin-right:.45em}
+.doc .mrow{display:flex;align-items:baseline;line-height:1.4}
+.doc .mrow.two > div{flex:1;display:flex;align-items:baseline}
+.doc .mrow.two > div + div{flex:1.1}
+.doc .drow{display:flex;gap:.55em}
+.doc .drow .lb{font-weight:400;white-space:nowrap}
+.doc .drow.to{margin-top:.55em}
+.doc .body{margin-top:.55em}
+.doc .para,.doc .sub{text-indent:2.5cm}
+.doc .gap{height:.55em}
+.doc .sign{margin:1.4em 0 0 45%;text-align:center}
+.doc .sign .sp{height:2.6em}
+.doc .blank-day{display:inline-block;width:2.4em}
+.doc .xhead{display:flex;justify-content:center;min-height:3cm;margin-bottom:.3em}
+.doc .xrow{display:flex;justify-content:space-between;gap:1em;margin-bottom:.3em}
+.doc .xaddr{width:45%}
+.doc .xdate{margin:0 0 .55em 50%}
+.doc .closing{margin:1em 0 0 45%;text-align:center}
+.doc .xfoot{margin-top:2.2em}
+.doc .gtitle{text-align:center;font-weight:700;font-size:1.15em;margin-bottom:.5em}
+.doc .gen .para{text-indent:0}
+.doc .dtab{border-collapse:collapse;width:100%;margin:.3em 0;font-size:.95em;text-indent:0}
+.doc .dtab th,.doc .dtab td{border:1px solid #000;padding:.05em .35em;vertical-align:top;color:#000;background:none;font-size:1em;letter-spacing:0;white-space:normal}
+.doc .dtab th{font-weight:700;text-align:center}
+.doc .dtab td.r{text-align:right;white-space:nowrap}
 /* พิมพ์รายงาน */
 #print{display:none}
 @media print{
@@ -371,6 +512,19 @@ input,select,textarea{border-radius:2px}
   #print h1{font-size:18px;margin:0 0 2px}#print p{margin:0 0 10px;color:#444}
   #print table{width:100%;border-collapse:collapse}#print th,#print td{border:1px solid #999;padding:4px 6px;text-align:left;vertical-align:top}
   #print td.num{text-align:right}
+  .calc-panel{display:none!important}
+  #print .garuda.ph{visibility:hidden}
+  #print .rpt{font-family:'Sarabun',sans-serif;line-height:1.45}
+  #print .rpt h1{font-size:1.3em;text-align:center;margin:0}
+  #print .rpt > p{text-align:center;margin:0 0 .6em;color:#000}
+  #print .rpt h2{font-size:1.05em;margin:.8em 0 .3em}
+  #print .rpt table{font-size:.85em}
+  #print .rpt th{background:#eee;text-align:center;font-weight:700;color:#000;letter-spacing:0;white-space:normal}
+  #print .rpt td{color:#000}
+  #print .rpt td.c{text-align:center}
+  #print .rpt-sign{margin:2.2em 0 0 55%;text-align:center;line-height:1.9}
+  #print.docprint{font:inherit}
+  #print .doc th,#print .doc td{border:1px solid #000}
 }
 /* ----- มือถือ: แถบล่างแบบแอป ----- */
 @media (max-width:1100px){.tb-clock{display:none}}
@@ -402,7 +556,7 @@ input,select,textarea{border-radius:2px}
   .cal .chip.rt{background:none;border-top:2px dotted var(--c);height:0}
   .cal .more{font-size:10px}
 }
-@media (max-width:520px){.grid{grid-template-columns:minmax(0,1fr)}.qa{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:520px){.grid{grid-template-columns:minmax(0,1fr)}.qa{grid-template-columns:minmax(0,1fr)}.tpls{grid-template-columns:1fr 1fr}.doc-bar .doc-title{order:-1;flex-basis:100%}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -418,6 +572,7 @@ input,select,textarea{border-radius:2px}
         <input id="gq" type="search" placeholder="ค้นหางาน รายชื่อ เลขหนังสือ" autocomplete="off" oninput="globalSearch(this.value)"></div>
       <button class="ib" title="ค้นหา" onclick="toggleSearch()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
       <div class="tb-clock" data-clock="hms"></div>
+      <button class="ib show" title="เครื่องคิดเลข" onclick="toggleCalc()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="5" y="2.5" width="14" height="19" rx="1"/><path d="M8 6.5h8v3H8zM8.5 13h.01M12 13h.01M15.5 13h.01M8.5 17h.01M12 17h.01M15.5 17h.01"/></svg></button>
       <button class="primary" id="tbAdd" onclick="quickAdd()" style="display:none">+ <span class="tb-add-t">งานใหม่</span></button>
       <button class="ib" title="ระบบ" onclick="go('system')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     </header>
@@ -433,14 +588,14 @@ input,select,textarea{border-radius:2px}
 <script>
 /* ===== ตั้งค่าแอปบน GitHub Pages: วางลิงก์เว็บแอป (ลงท้ายด้วย /exec) ไว้ในเครื่องหมายคำพูดด้านล่าง ===== */
 let API_URL = 'https://script.google.com/macros/s/AKfycbyDX16oVVo8PmiRUPn9MeIJJ4nfNIJLPZ6tRwVf0pb1lomSonAp7i1HQLIlFXKmwb1eTA/exec';   // เว้นไว้ได้ ถ้ามีไฟล์ config.json บน GitHub
-const APP_VERSION = '2.2.0';   // เวลาอัปเดตแอป ให้เปลี่ยนเลขนี้และเลขใน version.json ให้ตรงกัน
+const APP_VERSION = '2.3.0';   // เวลาอัปเดตแอป ให้เปลี่ยนเลขนี้และเลขใน version.json ให้ตรงกัน
 /* ======================================================================================== */
 
 const SECTIONS = [
-  {key:'จ่ายตรง',     code:'01', short:'จ่ายตรง', name:'จนท.จ่ายตรง',             color:'var(--blue)'},
-  {key:'งบประมาณ',    code:'02', short:'งบฯ', name:'จนท.งบประมาณ',            color:'var(--teal)'},
-  {key:'ตรวจร่างกาย', code:'03', short:'ตรวจ', name:'จนท.ตรวจร่างกายประจำปี', color:'var(--green)'},
-  {key:'จัดเวรยาม',   code:'04', short:'เวรยาม', name:'จนท.จัดเวรยาม',           color:'var(--amber)'}
+  {key:'จ่ายตรง',     code:'01', short:'จ่ายตรง', label:'จ่ายตรง', name:'จนท.จ่ายตรง',             color:'var(--blue)'},
+  {key:'งบประมาณ',    code:'02', short:'งบฯ', label:'งบประมาณ', name:'จนท.งบประมาณ',            color:'var(--teal)'},
+  {key:'ตรวจร่างกาย', code:'03', short:'ตรวจ', label:'ตรวจร่างกายประจำปี', name:'จนท.ตรวจร่างกายประจำปี', color:'var(--green)'},
+  {key:'จัดเวรยาม',   code:'04', short:'เวรยาม', label:'จัดเวรยาม', name:'จนท.จัดเวรยาม',           color:'var(--amber)'}
 ];
 const STATUSES = ['รับเรื่อง','กำลังดำเนินการ','รอเอกสาร','รออนุมัติ','เสร็จสิ้น'];
 const H_STATUS = ['ยังไม่ตรวจ','ตรวจแล้ว','ไปราชการสนาม','ส่งป่วย'];
@@ -535,10 +690,13 @@ const ICON = {
   'จัดเวรยาม':'<path d="M12 2 4 5v6c0 5 3.5 9 8 11 4.5-2 8-6 8-11V5z"/><path d="m9 12 2 2 4-4"/>',
   calendar:'<rect x="3" y="5" width="18" height="16" rx="1"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   system:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
-  install:'<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>'
+  install:'<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',
+  docs:'<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M8.5 13h7M8.5 17h5"/>',
+  calc:'<rect x="5" y="2.5" width="14" height="19" rx="1"/><path d="M8 6.5h8v3H8zM8.5 13h.01M12 13h.01M15.5 13h.01M8.5 17h.01M12 17h.01M15.5 17h.01"/>',
+  more:'<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>'
 };
 const ico = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">${ICON[k] || ''}</svg>`;
-const TITLES = {overview:['SITREP','ภาพรวมวันนี้'], calendar:['SCHEDULE','ปฏิทินกำหนดส่ง'], system:['SYSTEM','ระบบและการอัปเดต'], search:['SEARCH','ผลการค้นหา']};
+const TITLES = {docs:['PAPERWORK','งานเอกสาร'], overview:['SITREP','ภาพรวมวันนี้'], calendar:['SCHEDULE','ปฏิทินกำหนดส่ง'], system:['SYSTEM','ระบบและการอัปเดต'], search:['SEARCH','ผลการค้นหา']};
 
 function openCount(key){ return D.tasks.filter(t => t.section === key && isOpen(t)).length; }
 function overCount(key){ return D.tasks.filter(t => (!key || t.section === key) && isOpen(t) && daysTo(t.due) !== null && daysTo(t.due) < 0).length; }
@@ -550,15 +708,17 @@ function render(){
   $('#topbar').style.setProperty('--c', s ? s.color : 'var(--khaki)');
   $('#tbEye').textContent = t[0];
   $('#tbTitle').textContent = t[1];
-  $('#tbAdd').style.display = '';
+  $('#tbAdd').style.display = view === 'docs' ? 'none' : '';
   const item = (v, name, c, cnt, hot) => `<button class="nv ${view===v?'on':''}" style="${c?'--c:'+c:''}" onclick="go('${v}')">${ico(v)}<span class="nm">${name}</span>${cnt !== undefined ? `<span class="ct ${hot?'hot':''}">${cnt}</span>` : ''}</button>`;
   $('#rail').innerHTML = `
     <div class="brand"><div class="mark"><span>S</span></div><div><div class="logo">SHADOW OPS</div><div class="sub">${esc(D.settings.unit || 'ธุรการและกำลังพล')}</div></div></div>
     ${item('overview', 'ภาพรวมวันนี้', '', overCount() || undefined, true)}
     <h6>ส่วนงาน</h6>
-    ${SECTIONS.map(x => item(x.key, x.name, x.color, openCount(x.key), overCount(x.key) > 0)).join('')}
+    ${SECTIONS.map(x => item(x.key, x.label, x.color, openCount(x.key), overCount(x.key) > 0)).join('')}
     <h6>เครื่องมือ</h6>
+    ${item('docs', 'งานเอกสาร', '', docNeeds() || undefined, docNeeds() > 0)}
     ${item('calendar', 'ปฏิทินกำหนดส่ง')}
+    <button class="nv ${CALC.open?'on':''}" onclick="toggleCalc()">${ico('calc')}<span class="nm">เครื่องคิดเลข</span></button>
     ${item('system', 'ระบบและการอัปเดต')}
     ${!IN_GOOGLE && !isStandalone() ? `<button class="nv" onclick="installApp()" style="--c:var(--khaki)">${ico('install')}<span class="nm">ติดตั้งแอป</span></button>` : ''}
     <div class="foot"><div class="clock"><b data-clock="hms"></b><span data-clock="date"></span></div>
@@ -566,10 +726,12 @@ function render(){
       ${IN_GOOGLE ? '' : `<button onclick="if(confirm('ออกจากระบบในเครื่องนี้?'))logout()">ออกจากระบบ</button>`}</div>`;
   const tab = (v, name, c, badge) => `<button class="${view===v?'on':''}" style="${c?'--c:'+c:''}" onclick="go('${v}')">${ico(v)}${badge ? `<span class="badge">${badge}</span>` : ''}<span>${name}</span></button>`;
   $('#tabbar').innerHTML = tab('overview', 'ภาพรวม', '', overCount() || '') +
-    SECTIONS.map(x => tab(x.key, x.short, x.color, overCount(x.key) || '')).join('') + tab('calendar', 'ปฏิทิน');
+    SECTIONS.map(x => tab(x.key, x.short, x.color, overCount(x.key) || '')).join('') +
+    `<button class="${['calendar','docs','system'].includes(view)?'on':''}" onclick="moreMenu()">${ico('more')}${docNeeds() ? `<span class="badge">${docNeeds()}</span>` : ''}<span>เครื่องมือ</span></button>`;
   if (view === 'overview') renderOverview();
   else if (view === 'system') renderSystem();
   else if (view === 'calendar') renderCalendar();
+  else if (view === 'docs') renderDocs();
   else if (view === 'search') renderSearch();
   else renderSection(view);
 }
@@ -591,6 +753,7 @@ function missions(){
     const dd = Number(r.dueDay) || 0;
     if (dd && dd - dayNum <= 5) out.push({kind:'routine', r, i, d: dd - dayNum});
   });
+  (D.docs || []).filter(x => x.status === 'ส่งแก้ไข' || x.status === 'ผ่านการตรวจ').forEach(x => out.push({kind:'doc', x, d:-0.5}));
   return out.sort((a,b) => a.d - b.d);
 }
 
@@ -611,7 +774,7 @@ function renderOverview(){
     const pct = s.key === 'ตรวจร่างกาย' ? (h.length ? hDone / h.length : 0) : (items.length ? done / items.length : 0);
     return `<button class="card" style="--c:${s.color}" onclick="go('${s.key}')">
       <div class="card-code">SECTOR ${s.code}</div>
-      <div class="card-name">${s.name}</div>
+      <div class="card-name">${s.label}</div>
       <div class="card-big">${o.length}<span>งานค้าง</span></div>
       ${ring(pct, s.color)}
       <div class="card-row"><span class="${ov?'t-red':''}">เกินกำหนด ${ov}</span><span class="${so?'t-amber':''}">ครบใน 7 วัน ${so}</span></div>
@@ -624,6 +787,8 @@ function renderOverview(){
   const strip = `<button class="d ${overDue?'has over':''}" onclick="go('${overDue?'search':'calendar'}');${overDue?"globalSearch('เกินกำหนด')":''}" title="เกินกำหนดแล้ว"><em>${overDue||''}</em><i style="height:${overDue/max*80}%"></i>ค้าง</button>` +
     days.slice(0,13).map((d, i) => `<button class="d ${counts[i]?'has':''} ${i===0?'today':''}" onclick="calMonth='${d.slice(0,7)}';go('calendar');setTimeout(()=>dayModal('${d}'),0)" title="${thDate(d,true)}"><em>${counts[i]||''}</em><i style="height:${counts[i]/max*80}%"></i>${i===0?'วันนี้':Number(d.slice(8))}</button>`).join('');
   const mlist = ms.length ? `<ul class="mission">${ms.slice(0,12).map(x => {
+      if (x.kind === 'doc') return `<li style="--c:${x.x.status==='ส่งแก้ไข'?'var(--red)':'var(--green)'}"><span class="tag"></span><div class="w" onclick="go('docs');openDoc('${x.x.id}')" style="cursor:pointer"><b>${esc(x.x.title)}</b><span>งานเอกสาร · หน่วยเหนือตรวจแล้ว</span></div>
+          <div class="when ${x.x.status==='ส่งแก้ไข'?'t-red':'t-green'}">${esc(x.x.status)}</div><button class="actbtn" onclick="go('docs');openDoc('${x.x.id}')">เปิด</button></li>`;
       if (x.kind === 'task') { const s = sec(x.t.section) || {};
         return `<li style="--c:${s.color}"><span class="tag"></span><div class="w" onclick="editTask('${x.t.id}')" style="cursor:pointer"><b>${esc(x.t.type)}${x.t.person ? ' · ' + esc(x.t.person) : ''}</b><span>${esc(s.name || '')} · ${esc(x.t.status || 'รับเรื่อง')}</span></div>
           <div class="when ${x.d<0?'t-red':x.d<=1?'t-amber':''}">${x.d<0?'เกิน '+(-x.d)+' วัน':x.d===0?'วันนี้':'อีก '+x.d+' วัน'}</div>
@@ -813,15 +978,6 @@ function sectionRows(key, all){
   return D.tasks.filter(t => t.section === key && (all || isOpen(t)))
     .sort((a,b) => (a.due||'9999').localeCompare(b.due||'9999'));
 }
-function printReport(key){
-  const s = sec(key), rows = sectionRows(key, false);
-  const total = rows.reduce((a,t) => a + (Number(t.amount) || 0), 0);
-  $('#print').innerHTML = `<h1>รายงานงานค้าง · ${esc(s.name)}</h1><p>${esc(D.settings.unit||'')} · ณ วันที่ ${thDate(D.today, true)} · ${rows.length} เรื่อง</p>
-    <table><thead><tr><th>#</th><th>รับเรื่อง</th><th>ประเภท / เรื่อง</th><th>ยศ-ชื่อ</th><th>เลขที่หนังสือ</th><th>จำนวนเงิน</th><th>กำหนด</th><th>สถานะ</th></tr></thead><tbody>
-    ${rows.map((t,i) => `<tr><td>${i+1}</td><td>${thDate(t.received)}</td><td>${esc(t.type)}${t.title?'<br>'+esc(t.title):''}</td><td>${esc(t.person)}</td><td>${esc(t.docNo)}</td><td class="num">${t.amount?money(t.amount):''}</td><td>${thDate(t.due)}</td><td>${esc(t.status||'รับเรื่อง')}</td></tr>`).join('')}
-    </tbody>${total ? `<tfoot><tr><td colspan="5">รวม</td><td class="num">${money(total)}</td><td colspan="2"></td></tr></tfoot>` : ''}</table>`;
-  setTimeout(() => window.print(), 50);
-}
 function exportCSV(key){
   const s = sec(key), rows = sectionRows(key, true);
   const head = ['วันที่รับเรื่อง','ประเภท','เรื่อง','ยศ-ชื่อ','เลขที่หนังสือ','จำนวนเงิน','กำหนดเสร็จ','สถานะ','วันที่เสร็จ','หมายเหตุ'];
@@ -835,8 +991,10 @@ function exportCSV(key){
 }
 
 function renderSection(key){
-  const s = sec(key);
-  let head = `<div class="sec-head" style="--c:${s.color}"><div class="tools">
+  const s = sec(key), op = D.tasks.filter(t => t.section === key && isOpen(t));
+  const ov = op.filter(t => daysTo(t.due) !== null && daysTo(t.due) < 0).length, amt = op.reduce((a, t) => a + (Number(t.amount) || 0), 0);
+  let head = `<div class="sec-head" style="--c:${s.color}"><div class="sec-sum"><div class="eyebrow">สรุปส่วนงาน</div>
+      <p>งานค้าง <b>${op.length}</b> เรื่อง${ov ? ` · <b class="t-red">เกินกำหนด ${ov}</b>` : ''}${amt ? ` · ยอดเงินในงานค้าง <b>${money(amt)}</b> บาท` : ''}</p></div><div class="tools">
     <button class="btn" onclick="printReport('${key}')">พิมพ์รายงาน</button><button class="btn" onclick="exportCSV('${key}')">ส่งออก Excel</button>`;
   if (D.settings.driveFolderId) head += `<a class="ghost" href="https://drive.google.com/drive/folders/${encodeURIComponent(D.settings.driveFolderId)}" target="_blank" rel="noopener">โฟลเดอร์ไฟล์งาน ↗</a>`;
   if (key === 'จัดเวรยาม') {
@@ -845,7 +1003,7 @@ function renderSection(key){
              <button class="ghost" onclick="editRosterUrl()">แก้ลิงก์</button>`;
   }
   head += '</div></div>';
-  $('#main').innerHTML = head + (key === 'ตรวจร่างกาย' ? healthPanel() : '') + checklistPanel(key) + taskPanel(key);
+  $('#main').innerHTML = head + (key === 'ตรวจร่างกาย' ? healthPanel() : '') + (key === 'จ่ายตรง' ? peoplePanel() : '') + checklistPanel(key) + taskPanel(key);
 }
 
 /* ---------- checklist ---------- */
@@ -861,7 +1019,7 @@ function checklistPanel(key){
     </label>`; }).join('');
   return `<section class="panel" style="--c:${s.color}">
     <div class="panel-head"><h3>งานประจำเดือน · ${done}/${items.length}</h3>
-      <input type="month" value="${month}" onchange="if(this.value){month=this.value;render()}"></div>
+      ${monthNav()}</div>
     ${items.length ? `<div class="chks">${list}</div>` : '<div class="empty">ยังไม่มีงานประจำเดือน เพิ่มด้านล่างได้</div>'}
     <form class="addline" onsubmit="event.preventDefault();addRoutine('${key}',this)">
       <input name="item" placeholder="เพิ่มงานที่ต้องทำทุกเดือน" required maxlength="200">
@@ -950,7 +1108,7 @@ function editTask(id, key, due){
         <input type="file" multiple hidden onchange="addPending([...this.files]);this.value=''"></label>
     </div>
     <div class="actions">
-      ${id ? `<button class="danger" onclick="delTask('${id}')">ลบ</button>` : ''}
+      ${id ? `<button class="danger" onclick="delTask('${id}')">ลบ</button><button class="btn" onclick="docFromTask('${id}')" title="สร้างบันทึกข้อความจากงานนี้">ร่างหนังสือ</button>` : ''}
       <button class="btn" onclick="closeModal()">ยกเลิก</button>
       <button class="primary" onclick="$('#tf').requestSubmit()">บันทึก</button>
     </div>`);
@@ -1361,6 +1519,7 @@ document.addEventListener('drop', e => {
   const files = [...e.dataTransfer.files];
   if (!D || !files.length) return;
   if ($('#mask').classList.contains('on')) {
+    if ($('#perBody')) return ppAdd(files);
     if ($('#attachZone')) return addPending(files);
     if ($('#impZone')) return impFile(files[0]);
     return;
@@ -1387,7 +1546,7 @@ function saveUrl(){
 }
 
 /* ---------- modal ---------- */
-function openModal(color, html){ const m = $('#modal'); m.style.setProperty('--c', color); m.innerHTML = html; $('#mask').classList.add('on'); const f = m.querySelector('input:not([type=hidden]),select,textarea'); if (f) f.focus(); }
+function openModal(color, html){ const m = $('#modal'); m.className = 'modal'; m.style.setProperty('--c', color); m.innerHTML = html; $('#mask').classList.add('on'); const f = m.querySelector('input:not([type=hidden]),select,textarea'); if (f) f.focus(); }
 function closeModal(){ $('#mask').classList.remove('on'); }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
@@ -1953,6 +2112,760 @@ function installPkg(){
   call('installUpdate', PKG).then(r => { UPD_RES = r; PKG = null; UPD_ST = null; refreshPkg(); loadUpdStatus(); }).catch(() => {});
 }
 
+
+/* =====================================================================
+   เครื่องมือเอกสารราชการ: ตัวเลขไทย คำอ่านจำนวนเงิน เครื่องคิดเลข พิมพ์ งานเอกสาร ส่งตรวจ
+   ===================================================================== */
+const TH_NUM = '๐๑๒๓๔๕๖๗๘๙';
+const toTH = s => String(s ?? '').replace(/[0-9]/g, d => TH_NUM[d]);
+function lsGet(k, def){ try { const v = localStorage.getItem(k); return v === null ? def : JSON.parse(v); } catch(e) { return def; } }
+function lsSet(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} }
+function copyText(t, msg){
+  const done = () => toast(msg || 'คัดลอกแล้ว');
+  if (navigator.clipboard) navigator.clipboard.writeText(t).then(done).catch(() => fallbackCopy(t, done)); else fallbackCopy(t, done);
+}
+function fallbackCopy(t, done){ const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); done(); } catch(e) {} a.remove(); }
+
+/* ----- จำนวนเงินเป็นตัวอักษร (แบบ BAHTTEXT) ----- */
+function numWords(str, higher){
+  str = String(str).replace(/^0+/, '');
+  if (!str) return '';
+  if (str.length > 6) { const hi = numWords(str.slice(0, -6), higher); return hi + 'ล้าน' + numWords(str.slice(-6), true); }
+  const DG = ['','หนึ่ง','สอง','สาม','สี่','ห้า','หก','เจ็ด','แปด','เก้า'], PL = ['','สิบ','ร้อย','พัน','หมื่น','แสน'];
+  let out = ''; const L = str.length;
+  for (let k = 0; k < L; k++) {
+    const d = +str[k], p = L - k - 1;
+    if (!d) continue;
+    if (p === 1 && d === 1) out += 'สิบ';
+    else if (p === 1 && d === 2) out += 'ยี่สิบ';
+    else if (p === 0 && d === 1 && (L > 1 || higher)) out += 'เอ็ด';
+    else out += DG[d] + PL[p];
+  }
+  return out;
+}
+function bahtText(n){
+  n = Number(n);
+  if (!isFinite(n)) return '';
+  const neg = n < 0, [i, f] = Math.abs(n).toFixed(2).split('.');
+  return (neg ? 'ลบ' : '') + (numWords(i) || 'ศูนย์') + 'บาท' + (f === '00' ? 'ถ้วน' : numWords(f) + 'สตางค์');
+}
+const fmtNum = (n, dp) => Number(n).toLocaleString('en-US', {minimumFractionDigits: dp ?? 0, maximumFractionDigits: dp ?? 8});
+const fmtMoney = n => fmtNum(n, 2);
+
+/* ----- ตัวคำนวณ (ไม่ใช้ eval) ----- */
+function calcEval(src){
+  const s = thDigits(src).replace(/,/g, '').replace(/[×xX]/g, '*').replace(/÷/g, '/').replace(/[−–]/g, '-').replace(/\s+/g, '');
+  if (!s) return null;
+  const toks = s.match(/\d*\.?\d+(?:e[+-]?\d+)?|[-+*/%()^]/gi) || [];
+  if (toks.join('') !== s) throw new Error('มีตัวอักษรที่คำนวณไม่ได้');
+  let i = 0;
+  const peek = () => toks[i], next = () => toks[i++];
+  function primary(){
+    const t = next();
+    if (t === '(') { const v = expr(); if (next() !== ')') throw new Error('วงเล็บไม่ครบ'); return v; }
+    if (t === undefined || !/^[\d.]/.test(t)) throw new Error('สูตรไม่ครบ');
+    return parseFloat(t);
+  }
+  function postfix(){ let v = primary(), pct = false; while (peek() === '%') { next(); v = v / 100; pct = true; } return {v, pct}; }
+  function unary(){ if (peek() === '-') { next(); const r = unary(); return {v: -r.v, pct: r.pct}; } if (peek() === '+') { next(); return unary(); } return postfix(); }
+  function power(){ const b = unary(); if (peek() === '^') { next(); const e = power(); return {v: Math.pow(b.v, e.v), pct: false}; } return b; }
+  function term(){
+    let a = power();
+    while (peek() === '*' || peek() === '/') {
+      const op = next(), b = power();
+      a = {v: op === '*' ? a.v * b.v : a.v / b.v, pct: false};
+    }
+    return a;
+  }
+  function expr(){
+    let a = term().v;
+    while (peek() === '+' || peek() === '-') {
+      const op = next(), b = term();
+      const bv = b.pct ? a * b.v : b.v;          // 1,000 + 7% = 1,070
+      a = op === '+' ? a + bv : a - bv;
+    }
+    return a;
+  }
+  const v = expr();
+  if (i < toks.length) throw new Error('สูตรไม่ถูกต้อง');
+  if (!isFinite(v)) throw new Error('หารด้วยศูนย์ไม่ได้');
+  return Math.round(v * 1e10) / 1e10;
+}
+
+/* ----- แผงเครื่องคิดเลข ----- */
+const CALC = {open:false, tab:'calc', expr:'', tape: lsGet('so_tape', []), sumText:'', dFrom:'', dTo:'', dAdd:'', bText:''};
+function toggleCalc(force){
+  CALC.open = force ?? !CALC.open;
+  let p = $('#calcPanel');
+  if (!p) { p = document.createElement('div'); p.id = 'calcPanel'; p.className = 'calc-panel'; document.body.appendChild(p); }
+  p.classList.toggle('on', CALC.open);
+  document.body.classList.toggle('calc-on', CALC.open);
+  if (CALC.open) { calcRender(); setTimeout(() => { const f = $('#calcIn'); if (f) f.focus(); }, 30); }
+}
+function calcRender(){
+  const p = $('#calcPanel'); if (!p) return;
+  const tabs = [['calc','คิดเลข'],['sum','รวมยอด'],['baht','จำนวนเงิน'],['days','นับวัน']];
+  p.innerHTML = `<div class="calc-head"><b>เครื่องมือคำนวณ</b><button title="ปิด (Esc)" onclick="toggleCalc(false)">✕</button></div>
+    <div class="calc-tabs">${tabs.map(([k,l]) => `<button class="${CALC.tab===k?'on':''}" onclick="CALC.tab='${k}';calcRender()">${l}</button>`).join('')}</div>
+    <div class="calc-body">${({calc: calcPad, sum: calcSum, baht: calcBaht, days: calcDays})[CALC.tab]()}</div>`;
+  if (CALC.tab === 'calc') calcShow();
+}
+function calcPad(){
+  const K = [['C','⌫','%','÷'],['7','8','9','×'],['4','5','6','−'],['1','2','3','+'],['00','0','.','=']];
+  return `<div class="calc-scr">
+      <input id="calcIn" value="${esc(CALC.expr)}" placeholder="0" autocomplete="off" inputmode="decimal"
+        oninput="CALC.expr=this.value;calcShow()" onkeydown="calcKey(event)">
+      <div class="calc-res" id="calcRes"></div><div class="calc-word" id="calcWord"></div></div>
+    <div class="calc-fx">
+      <button onclick="calcIns('(')">(</button><button onclick="calcIns(')')">)</button>
+      <button title="บวกภาษีมูลค่าเพิ่ม 7%" onclick="calcApply(v=>v*1.07,'+VAT 7%')">+VAT 7%</button>
+      <button title="ถอดภาษีมูลค่าเพิ่ม 7% ออกจากยอดรวม" onclick="calcApply(v=>v/1.07,'ถอด VAT')">ถอด VAT</button>
+      <button title="ปัดเป็นทศนิยม 2 ตำแหน่ง" onclick="calcApply(v=>Math.round(v*100)/100,'ปัด 2 ตำแหน่ง')">ปัด .00</button>
+      <button title="คัดลอกผลลัพธ์" onclick="calcCopy()">คัดลอก</button>
+    </div>
+    <div class="calc-keys">${K.flat().map(k => `<button class="${/[÷×−+%]/.test(k)?'op':k==='='?'eq':/[C⌫]/.test(k)?'fn':''}" onclick="calcBtn('${k}')">${k}</button>`).join('')}</div>
+    <div class="calc-tape-h"><span>เทปบันทึก</span>${CALC.tape.length ? `<button class="ghost" onclick="CALC.tape=[];lsSet('so_tape',[]);calcRender()">ล้าง</button>` : ''}</div>
+    <div class="calc-tape">${CALC.tape.length ? CALC.tape.slice().reverse().map((t, j) => `<button onclick="calcIns('${t.r}')" title="กดเพื่อนำผลไปใช้ต่อ"><span>${esc(t.e)}</span><b>= ${fmtNum(t.r)}</b></button>`).join('') : '<p class="dim">กด = แล้วผลจะเก็บไว้ที่นี่ กดรายการเพื่อนำตัวเลขไปคิดต่อ</p>'}</div>`;
+}
+function calcValue(){ try { return calcEval(CALC.expr); } catch(e) { return undefined; } }
+function calcShow(){
+  const r = $('#calcRes'), w = $('#calcWord'); if (!r) return;
+  let v = null, err = '';
+  try { v = calcEval(CALC.expr); } catch(e) { err = e.message; }
+  r.textContent = v === null ? '0' : err ? '…' : fmtNum(v);
+  r.classList.toggle('err', !!err);
+  w.innerHTML = v !== null && !err ? `<span>(${esc(bahtText(v))})</span><button class="ghost" onclick="copyText('${esc(bahtText(v))}','คัดลอกคำอ่านแล้ว')">คัดลอก</button>` : err ? `<span class="dim">${esc(err)}</span>` : '';
+}
+function calcIns(t){
+  const f = $('#calcIn');
+  if (f && document.activeElement === f) { const a = f.selectionStart, b = f.selectionEnd; CALC.expr = CALC.expr.slice(0, a) + t + CALC.expr.slice(b); f.value = CALC.expr; f.setSelectionRange(a + t.length, a + t.length); }
+  else { CALC.expr += t; if (f) f.value = CALC.expr; }
+  calcShow(); if (f) f.focus();
+}
+function calcBtn(k){
+  if (k === 'C') { CALC.expr = ''; $('#calcIn').value = ''; calcShow(); return; }
+  if (k === '⌫') { CALC.expr = CALC.expr.slice(0, -1); $('#calcIn').value = CALC.expr; calcShow(); return; }
+  if (k === '=') return calcCommit();
+  CALC.expr += k; $('#calcIn').value = CALC.expr; calcShow();
+}
+function calcCommit(){
+  let v; try { v = calcEval(CALC.expr); } catch(e) { return toast(e.message, true); }
+  if (v === null) return;
+  CALC.tape.push({e: CALC.expr, r: v}); CALC.tape = CALC.tape.slice(-60); lsSet('so_tape', CALC.tape);
+  CALC.expr = String(v); calcRender();
+}
+function calcApply(fn, label){
+  const v = calcValue(); if (v === undefined || v === null) return toast('ใส่ตัวเลขก่อน', true);
+  const r = Math.round(fn(v) * 1e10) / 1e10;
+  CALC.tape.push({e: `${fmtNum(v)} ${label}`, r}); lsSet('so_tape', CALC.tape);
+  CALC.expr = String(r); calcRender();
+}
+function calcCopy(){ const v = calcValue(); if (v !== undefined && v !== null) copyText(fmtNum(v, Number.isInteger(v) ? 0 : 2)); }
+function calcKey(e){
+  if (e.key === 'Enter' || e.key === '=') { e.preventDefault(); calcCommit(); }
+  else if (e.key === 'Escape') { e.preventDefault(); if (CALC.expr) { CALC.expr = ''; e.target.value = ''; calcShow(); } else toggleCalc(false); }
+}
+function parseNums(text){
+  return String(text || '').split(/[\n\t;]+/).map(x => thDigits(x).replace(/[,\s฿]|บาท/g, '')).filter(x => /^-?\d*\.?\d+$/.test(x)).map(Number);
+}
+function calcSum(){
+  const n = parseNums(CALC.sumText), sum = n.reduce((a, b) => a + b, 0);
+  return `<p class="dim" style="margin:0 0 8px">วางตัวเลขจาก Excel หรือพิมพ์บรรทัดละจำนวน ข้อความอื่นจะถูกข้ามไป</p>
+    <textarea class="calc-area" placeholder="5,600.00&#10;1,250&#10;4000" oninput="CALC.sumText=this.value;calcSumOut()">${esc(CALC.sumText)}</textarea>
+    <div id="sumOut">${calcSumHtml(n, sum)}</div>`;
+}
+function calcSumHtml(n, sum){
+  if (!n.length) return '<div class="empty">ยังไม่มีตัวเลข</div>';
+  const r = Math.round(sum * 100) / 100;
+  return `<div class="calc-stats"><div><span>จำนวน</span><b>${n.length} รายการ</b></div><div><span>รวม</span><b class="t-khaki">${fmtMoney(r)}</b></div>
+    <div><span>เฉลี่ย</span><b>${fmtMoney(r / n.length)}</b></div><div><span>น้อยสุด / มากสุด</span><b>${fmtNum(Math.min(...n))} / ${fmtNum(Math.max(...n))}</b></div></div>
+    <div class="calc-word"><span>(${bahtText(r)})</span></div>
+    <div class="tools" style="margin-top:8px"><button class="btn" onclick="copyText('${fmtMoney(r)}')">คัดลอกยอดรวม</button><button class="btn" onclick="copyText('${bahtText(r)}')">คัดลอกคำอ่าน</button>
+      <button class="btn" onclick="CALC.expr='${r}';CALC.tab='calc';calcRender()">ส่งไปคิดต่อ</button></div>`;
+}
+function calcSumOut(){ const n = parseNums(CALC.sumText); $('#sumOut').innerHTML = calcSumHtml(n, n.reduce((a, b) => a + b, 0)); }
+function calcBaht(){
+  return `<label class="calc-lbl">จำนวนเงิน (บาท)<input id="bIn" value="${esc(CALC.bText)}" inputmode="decimal" placeholder="12,345.50" oninput="CALC.bText=this.value;calcBahtOut()"></label>
+    <div id="bOut">${calcBahtHtml()}</div>`;
+}
+function calcBahtHtml(){
+  let v = null; try { v = calcEval(CALC.bText); } catch(e) {}
+  if (v === null || v === undefined) return '<div class="empty">พิมพ์จำนวนเงิน หรือสูตร เช่น 4000*12</div>';
+  const rows = [['ตัวเลข', fmtMoney(v)], ['เลขไทย', toTH(fmtMoney(v))], ['ตัวอักษร', bahtText(v)], ['แบบในหนังสือ', `${toTH(fmtMoney(v))} บาท (${bahtText(v)})`]];
+  return `<div class="calc-rows">${rows.map(([k, t]) => `<div><span>${k}</span><b>${esc(t)}</b><button class="ghost" onclick="copyText('${esc(t)}')">คัดลอก</button></div>`).join('')}</div>`;
+}
+function calcBahtOut(){ $('#bOut').innerHTML = calcBahtHtml(); }
+function workDays(a, b){
+  let n = 0, d = a;
+  while (d <= b) { const w = new Date(d + 'T00:00:00').getDay(); if (w && w !== 6 && !holi(d)) n++; d = addDays(d, 1); if (n > 5000) break; }
+  return n;
+}
+function addWork(a, k){ let d = a, n = 0; while (n < k) { d = addDays(d, 1); const w = new Date(d + 'T00:00:00').getDay(); if (w && w !== 6 && !holi(d)) n++; } return d; }
+function calcDays(){
+  if (!CALC.dFrom) CALC.dFrom = D ? D.today : '';
+  return `<div class="calc-two"><label class="calc-lbl">ตั้งแต่วันที่<input type="date" value="${CALC.dFrom}" onchange="CALC.dFrom=this.value;calcDaysOut()"></label>
+      <label class="calc-lbl">ถึงวันที่<input type="date" value="${CALC.dTo}" onchange="CALC.dTo=this.value;calcDaysOut()"></label></div>
+    <label class="calc-lbl">หรือ บวกจำนวนวันจากวันแรก<input value="${esc(CALC.dAdd)}" inputmode="numeric" placeholder="เช่น 30" oninput="CALC.dAdd=this.value;calcDaysOut()"></label>
+    <div id="dOut">${calcDaysHtml()}</div>
+    <p class="dim">วันทำการไม่นับเสาร์ อาทิตย์ และวันหยุดที่วันที่คงที่ (วันหยุดตามจันทรคติและวันหยุดชดเชยยังไม่รวม ตรวจปฏิทินราชการอีกครั้ง)</p>`;
+}
+function calcDaysHtml(){
+  const out = [], a = CALC.dFrom, b = CALC.dTo, k = parseInt(thDigits(CALC.dAdd), 10);
+  if (a && b && b >= a) {
+    const n = Math.round((new Date(b) - new Date(a)) / 864e5) + 1;
+    out.push(['รวม (นับวันแรกและวันสุดท้าย)', `${n} วัน`], ['วันทำการ', `${workDays(a, b)} วัน`], ['เป็นเวลา', `${Math.floor((n) / 30)} เดือน ${n % 30} วัน (คิดเดือนละ 30 วัน)`]);
+  } else if (a && b) out.push(['', 'วันที่สิ้นสุดต้องไม่ก่อนวันเริ่ม']);
+  if (a && k > 0) out.push([`${k} วันนับจากวันแรก`, thDate(addDays(a, k), true)], [`${k} วันทำการ`, thDate(addWork(a, k), true)]);
+  return out.length ? `<div class="calc-rows">${out.map(([x, y]) => `<div><span>${x}</span><b>${esc(y)}</b></div>`).join('')}</div>` : '';
+}
+function calcDaysOut(){ $('#dOut').innerHTML = calcDaysHtml(); }
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && CALC.open && !$('#mask').classList.contains('on') && document.activeElement?.id !== 'calcIn') toggleCalc(false);
+});
+
+/* ----- การพิมพ์: ขนาดกระดาษและแนวกระดาษ ----- */
+const PAPER = {
+  A4: {name:'A4', w:21, h:29.7},
+  F4: {name:'F4 (ฟุลสแก๊ป)', w:21.59, h:33.02},
+  A5: {name:'A5', w:14.8, h:21},
+  Letter: {name:'Letter', w:21.59, h:27.94}
+};
+function pageSize(paper, orient){ const p = PAPER[paper] || PAPER.A4; return orient === 'landscape' ? [p.h, p.w] : [p.w, p.h]; }
+function printHTML(html, opt){
+  const [w, h] = pageSize(opt.paper, opt.orient);
+  let st = $('#pageStyle');
+  if (!st) { st = document.createElement('style'); st.id = 'pageStyle'; document.head.appendChild(st); }
+  st.textContent = `@page{size:${w}cm ${h}cm;margin:${opt.margin || '1.5cm'}}`;
+  const p = $('#print'); p.className = opt.cls || ''; p.innerHTML = html;
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(() => window.print(), 120));
+}
+const PRINT_OPT = lsGet('so_print', {paper:'A4', orient:'portrait', size:'14'});
+function paperFields(o){
+  return `<label>ขนาดกระดาษ<select name="paper">${Object.entries(PAPER).map(([k, p]) => `<option value="${k}" ${o.paper===k?'selected':''}>${p.name}</option>`).join('')}</select></label>
+    <label>แนวกระดาษ<select name="orient"><option value="portrait" ${o.orient!=='landscape'?'selected':''}>แนวตั้ง</option><option value="landscape" ${o.orient==='landscape'?'selected':''}>แนวนอน</option></select></label>`;
+}
+function printReport(key){
+  const s = sec(key), rows = sectionRows(key, false);
+  openModal(s.color, `<h3>พิมพ์รายงาน · ${s.name}</h3>
+    <form id="pf" class="form" onsubmit="event.preventDefault();doPrintReport('${key}',formObj(this))">
+      ${paperFields(PRINT_OPT)}
+      <label>ขนาดตัวอักษร<select name="size">${['12','13','14','16'].map(x => `<option ${PRINT_OPT.size===x?'selected':''}>${x}</option>`).join('')}</select></label>
+      <label>รายการ<select name="all"><option value="">เฉพาะงานค้าง (${rows.length})</option><option value="1">ทั้งหมด (${sectionRows(key, true).length})</option></select></label>
+      <label class="full">หัวรายงาน<input name="title" value="รายงานงานค้าง · ${esc(s.name)}" maxlength="200"></label>
+      <label class="full" style="flex-direction:row;align-items:center;gap:8px;color:var(--text)"><input type="checkbox" name="sign" value="1" ${PRINT_OPT.sign?'checked':''}> มีช่องลงชื่อผู้รายงานท้ายรายงาน</label>
+    </form>
+    <p class="dim" style="padding:0 18px">ตารางหลายคอลัมน์ แนะนำแนวนอน ถ้าต้องการไฟล์ PDF เลือกเครื่องพิมพ์เป็น "บันทึกเป็น PDF"</p>
+    <div class="actions"><button class="btn" onclick="closeModal()">ยกเลิก</button><button class="primary" onclick="$('#pf').requestSubmit()">พิมพ์</button></div>`);
+}
+function doPrintReport(key, o){
+  Object.assign(PRINT_OPT, {paper:o.paper, orient:o.orient, size:o.size, sign: !!o.sign}); lsSet('so_print', PRINT_OPT);
+  closeModal();
+  const rows = sectionRows(key, !!o.all);
+  const total = rows.reduce((a,t) => a + (Number(t.amount) || 0), 0);
+  const dd = DOC_DEF();
+  printHTML(`<div class="rpt" style="font-size:${o.size}pt"><h1>${esc(o.title)}</h1><p>${esc(D.settings.unit||'')} · ณ วันที่ ${thDate(D.today, true)} · ${rows.length} เรื่อง</p>
+    <table><thead><tr><th>ลำดับ</th><th>รับเรื่อง</th><th>ประเภท / เรื่อง</th><th>ยศ-ชื่อ</th><th>เลขที่หนังสือ</th><th>จำนวนเงิน</th><th>กำหนด</th><th>สถานะ</th></tr></thead><tbody>
+    ${rows.map((t,i) => `<tr><td class="c">${i+1}</td><td>${thDate(t.received)}</td><td>${esc(t.type)}${t.title?'<br>'+esc(t.title):''}</td><td>${esc(t.person)}</td><td>${esc(t.docNo)}</td><td class="num">${t.amount?money(t.amount):''}</td><td>${thDate(t.due)}</td><td>${esc(t.status||'รับเรื่อง')}</td></tr>`).join('')}
+    </tbody>${total ? `<tfoot><tr><td colspan="5">รวมเงิน (${bahtText(total)})</td><td class="num">${money(total)}</td><td colspan="2"></td></tr></tfoot>` : ''}</table>
+    ${o.sign ? `<div class="rpt-sign">(ลงชื่อ)................................................ ผู้รายงาน<br>(${esc(dd.signName || '................................................')})<br>${esc(dd.signPos || '')}</div>` : ''}</div>`,
+    {paper:o.paper, orient:o.orient, margin:'1.5cm'});
+}
+
+/* ----- งานเอกสาร ----- */
+const DOC_KINDS = {memo:'บันทึกข้อความ', ext:'หนังสือภายนอก', gen:'เอกสารทั่วไป / ตาราง'};
+const DOC_ST = {'ร่าง':'s0','รอตรวจ':'s2','ส่งแก้ไข':'s1x','ผ่านการตรวจ':'s4','ลงนามแล้ว':'s3'};
+const docPill = s => `<span class="pill ${DOC_ST[s] || 's0'}">${esc(s || 'ร่าง')}</span>`;
+function DOC_DEF(){ let d = {}; try { d = JSON.parse(D.settings.docDefaults || '{}'); } catch(e) {} return d; }
+const DOC_TPL = [
+  {id:'memo', kind:'memo', name:'บันทึกข้อความ', hint:'หนังสือภายในหน่วย', d:{}},
+  {id:'pay', kind:'memo', name:'ขออนุมัติเบิกจ่าย', hint:'เบิกเงิน ค่าตอบแทน เบี้ยเลี้ยง', d:{subject:'ขออนุมัติเบิกจ่ายเงิน', to:'ผบ.รร.สพศ.ศสพ.',
+    body:'ตามที่ ............................................................ นั้น\n\nในการนี้ ............................................................ จึงขออนุมัติเบิกจ่ายเงิน จำนวน ............ บาท (............................) รายละเอียดตามสิ่งที่ส่งมาด้วย\n\nจึงเรียนมาเพื่อกรุณาพิจารณาอนุมัติ'}},
+  {id:'report', kind:'memo', name:'รายงานผล', hint:'รายงานผลการปฏิบัติ/ตรวจร่างกาย', d:{subject:'รายงานผลการ............................', to:'ผบ.รร.สพศ.ศสพ.',
+    body:'ตามที่ ............................................................ นั้น\n\nบัดนี้ ได้ดำเนินการเสร็จเรียบร้อยแล้ว ผลการดำเนินการ ดังนี้\n1. ............................................................\n2. ............................................................\n\nจึงเรียนมาเพื่อกรุณาทราบ'}},
+  {id:'ext', kind:'ext', name:'หนังสือภายนอก', hint:'มีตราครุฑ ส่งต่างหน่วย', d:{closing:'ขอแสดงความนับถือ'}},
+  {id:'table', kind:'gen', name:'บัญชี / ตาราง', hint:'วางตารางจาก Excel ได้ แนวนอน', d:{orient:'landscape', subject:'บัญชีรายชื่อ ............................',
+    body:'ลำดับ\tยศ-ชื่อ\tตำแหน่ง\tจำนวนเงิน\tหมายเหตุ\n1\t\t\t\t\n2\t\t\t\t'}}
+];
+let DOC = null, DOC_DIRTY = false, docFilter = '';
+function blankDoc(tpl){
+  const dd = DOC_DEF();
+  return Object.assign({kind:'memo', paper:'A4', orient:'portrait', font:16, thnum:true, garuda:true, dateStyle:'short',
+    agency: dd.agency || D.settings.unit || '', no: dd.prefix || '', date: D.today, subject:'', to:'', ref:'', encl:'', body:'',
+    closing:'', signName: dd.signName || '', signPos: dd.signPos || '', addr: dd.addr || '', owner: dd.owner || '', phone: dd.phone || ''}, tpl || {});
+}
+function docsOf(){ return (D.docs || []).map(d => { let x = {}; try { x = JSON.parse(d.data || '{}'); } catch(e) {} let log = []; try { log = JSON.parse(d.log || '[]'); } catch(e) {} return {...d, d:x, logs:log}; }); }
+const docNeeds = () => (D.docs || []).filter(d => d.status === 'ส่งแก้ไข' || d.status === 'ผ่านการตรวจ').length;
+
+function renderDocs(){
+  if (DOC) return renderDocEditor();
+  const list = docsOf().filter(d => !docFilter || d.status === docFilter).sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
+  const cnt = s => (D.docs || []).filter(d => d.status === s).length;
+  $('#main').innerHTML = `
+    <section class="panel"><div class="panel-head"><h3>สร้างเอกสารใหม่</h3><span class="dim">รูปแบบตามระเบียบงานสารบรรณ ตัวอักษรเทียบ TH Sarabun 16</span></div>
+      <div class="tpls">${DOC_TPL.map(t => `<button onclick="newDoc('${t.id}')"><b>${t.name}</b><span>${t.hint}</span></button>`).join('')}</div></section>
+    <section class="panel"><div class="panel-head"><h3>ทะเบียนเอกสาร</h3>
+      <div class="seg">${['', 'ร่าง', 'รอตรวจ', 'ส่งแก้ไข', 'ผ่านการตรวจ', 'ลงนามแล้ว'].map(s => `<button class="${docFilter===s?'on':''}" onclick="docFilter='${s}';render()">${s || 'ทั้งหมด'}${s && cnt(s) ? ' ' + cnt(s) : ''}</button>`).join('')}</div>
+      <button class="ghost" onclick="docDefaults()">ข้อมูลหน่วย/ผู้ลงนาม</button></div>
+      ${list.length ? `<div class="tw"><table><thead><tr><th>แก้ไขล่าสุด</th><th>ชนิด</th><th>เรื่อง</th><th>ที่</th><th>ผู้ตรวจ</th><th>สถานะ</th></tr></thead><tbody>
+        ${list.map(d => { const last = d.logs[d.logs.length - 1];
+          return `<tr class="click" onclick="openDoc('${d.id}')"><td class="nowrap">${thDate(String(d.updatedAt).slice(0,10))}<div class="dim">${esc(String(d.updatedAt).slice(11))}</div></td><td class="nowrap">${DOC_KINDS[d.kind] || ''}</td>
+          <td>${esc(d.title)}${last && last.text && last.by !== 'เจ้าของเรื่อง' ? `<div class="dim">💬 ${esc(last.by)}: ${esc(last.text.slice(0, 90))}</div>` : ''}</td><td class="nowrap">${esc(d.docNo)}</td><td>${esc(d.reviewer)}</td><td>${docPill(d.status)}</td></tr>`; }).join('')}
+      </tbody></table></div>` : '<div class="empty">ยังไม่มีเอกสาร เลือกแบบด้านบนเพื่อเริ่มร่าง</div>'}</section>`;
+}
+function newDoc(tplId, extra){
+  const t = DOC_TPL.find(x => x.id === tplId) || DOC_TPL[0];
+  DOC = {id:'', status:'ร่าง', logs:[], token:'', d: blankDoc({kind:t.kind, ...t.d, ...(extra || {})})};
+  DOC_DIRTY = false; go('docs');
+}
+function openDoc(id){
+  const x = docsOf().find(d => d.id === id); if (!x) return;
+  DOC = {id:x.id, status:x.status, logs:x.logs, token:x.token, reviewer:x.reviewer, d: blankDoc(x.d)};
+  DOC_DIRTY = false; render(); window.scrollTo(0, 0);
+}
+function closeDoc(){
+  if (DOC_DIRTY && !confirm('ยังไม่ได้บันทึกการแก้ไข ออกจากเอกสารนี้?')) return;
+  DOC = null; DOC_DIRTY = false; render();
+}
+function docFromTask(id){
+  const t = D.tasks.find(x => x.id === id); if (!t) return;
+  closeModal();
+  const amt = Number(t.amount) || 0;
+  newDoc(amt ? 'pay' : 'memo', {subject: [t.type, t.title].filter(Boolean).join(' '), ref: t.docNo ? 'หนังสือ ที่ ' + t.docNo : '',
+    body: `ตามที่ ${t.person ? t.person + ' ' : ''}ได้ขอ${t.type || '............'}${t.title ? ' ' + t.title : ''} นั้น\n\n${amt ? `ในการนี้ จึงขออนุมัติเบิกจ่ายเงิน จำนวน ${fmtMoney(amt)} บาท (${bahtText(amt)})\n\nจึงเรียนมาเพื่อกรุณาพิจารณาอนุมัติ` : 'ในการนี้ ............................................................\n\nจึงเรียนมาเพื่อกรุณาพิจารณา'}`});
+}
+
+const F = (k, label, attrs, full) => `<label class="${full?'full':''}">${label}<input data-k="${k}" value="${esc(DOC.d[k] ?? '')}" ${attrs || ''}></label>`;
+function renderDocEditor(){
+  const d = DOC.d, k = d.kind;
+  const link = DOC.token ? reviewLink(DOC.id, DOC.token) : '';
+  $('#main').innerHTML = `
+    <div class="doc-bar">
+      <button class="btn" onclick="closeDoc()">‹ ทะเบียนเอกสาร</button>
+      <div class="doc-title"><b>${esc(d.subject || 'เอกสารใหม่')}</b>${docPill(DOC.status)}<span class="dim" id="dirty">${DOC_DIRTY ? 'ยังไม่บันทึก' : DOC.id ? 'บันทึกแล้ว' : ''}</span></div>
+      <button class="btn" onclick="printDoc()">พิมพ์ / PDF</button>
+      <button class="primary" onclick="saveDoc()">บันทึก</button>
+    </div>
+    <div class="doc-wrap">
+      <div class="doc-form">
+        <section class="panel"><div class="panel-head"><h3>รูปแบบหน้ากระดาษ</h3></div>
+          <div class="form" id="docSetup">
+            <label>ชนิดเอกสาร<select data-k="kind">${Object.entries(DOC_KINDS).map(([v, n]) => `<option value="${v}" ${k===v?'selected':''}>${n}</option>`).join('')}</select></label>
+            <label>ขนาดตัวอักษร<select data-k="font">${[14,15,16,18].map(x => `<option value="${x}" ${Number(d.font)===x?'selected':''}>${x}${x===16?' (มาตรฐาน)':''}</option>`).join('')}</select></label>
+            ${paperFields(d).replace('name="paper"', 'data-k="paper"').replace('name="orient"', 'data-k="orient"')}
+            <label class="chkl"><input type="checkbox" data-k="thnum" ${d.thnum?'checked':''}> ใช้เลขไทย</label>
+            <label class="chkl"><input type="checkbox" data-k="garuda" ${d.garuda?'checked':''} ${k==='gen'?'disabled':''}> ตราครุฑ <button type="button" class="ghost" onclick="pickGaruda()">${lsGet('so_garuda','') ? 'เปลี่ยนรูป' : 'ใส่รูปครุฑ'}</button></label>
+          </div></section>
+        <section class="panel"><div class="panel-head"><h3>ข้อความ</h3><button class="ghost" onclick="aiDraft()">✦ ให้ผู้ช่วยร่างเนื้อความ</button></div>
+          <div class="form" id="docFields">
+            ${k !== 'gen' ? F('agency', k==='ext' ? 'ส่วนราชการ/ที่ตั้ง (ขวาบน)' : 'ส่วนราชการ', k==='ext' ? 'placeholder="รร.สพศ.ศสพ. ค่ายเอราวัณ ลพบุรี 15000"' : '', true) : ''}
+            ${k !== 'gen' ? F('no', 'ที่', 'placeholder="กห 0461.34/"') : ''}
+            <label>วันที่<span class="dt"><input type="date" data-k="date" value="${esc(d.date)}"><select data-k="dateStyle">
+              <option value="short" ${d.dateStyle==='short'?'selected':''}>ย่อ (พ.ย. 69)</option><option value="full" ${d.dateStyle==='full'?'selected':''}>เต็ม</option><option value="blank" ${d.dateStyle==='blank'?'selected':''}>เว้นวันที่ไว้</option></select></span></label>
+            ${F('subject', k==='gen' ? 'หัวเรื่อง' : 'เรื่อง', 'maxlength="300"', true)}
+            ${k !== 'gen' ? F('to', 'เรียน', 'placeholder="ผบ.รร.สพศ.ศสพ."', true) : ''}
+            ${k !== 'gen' ? F('ref', 'อ้างถึง (ถ้ามี)', '', true) + F('encl', 'สิ่งที่ส่งมาด้วย (ถ้ามี)', '', true) : ''}
+            <label class="full">เนื้อความ <span class="dim">ขึ้นบรรทัดใหม่ = ย่อหน้าใหม่ · วางตารางจาก Excel ได้ (คั่นด้วย Tab)</span>
+              <textarea data-k="body" rows="12">${esc(d.body)}</textarea></label>
+            ${k === 'ext' ? F('closing', 'คำลงท้าย', '', true) : ''}
+            ${F('signName', 'ยศ-ชื่อ ผู้ลงนาม', 'placeholder="ร.อ. ............"')}
+            ${F('signPos', 'ตำแหน่ง', '')}
+            ${k === 'ext' ? F('owner', 'ส่วนราชการเจ้าของเรื่อง (ท้ายหนังสือ)', '') + F('phone', 'โทร.', '') : ''}
+          </div></section>
+        <section class="panel"><div class="panel-head"><h3>ส่งหน่วยเหนือตรวจก่อนลงนาม</h3>${docPill(DOC.status)}</div>
+          <div class="review-box">
+            ${link ? `<div class="rlink"><input readonly value="${esc(link)}" onclick="this.select()"><button class="btn" onclick="copyText('${esc(link)}','คัดลอกลิงก์แล้ว')">คัดลอก</button></div>
+              <div class="tools"><a class="btn line" href="${lineShare(link)}" target="_blank" rel="noopener">ส่งทาง LINE</a>
+                ${navigator.share ? `<button class="btn" onclick="navigator.share({title:'ขอตรวจร่างเอกสาร',text:${esc(JSON.stringify(shareText()))},url:'${esc(link)}'}).catch(()=>{})">แชร์…</button>` : ''}
+                <button class="ghost" onclick="revokeReview()">ยกเลิกลิงก์</button></div>` : ''}
+            <div class="tools">
+              <input id="revName" placeholder="ผู้ตรวจ เช่น หน.ผธก." value="${esc(DOC.reviewer || DOC_DEF().reviewer || '')}" style="flex:1">
+              <button class="primary" onclick="sendReview()">${DOC.token ? 'ส่งตรวจอีกครั้ง' : 'สร้างลิงก์ส่งตรวจ'}</button>
+            </div>
+            <p class="dim">ผู้ตรวจเปิดลิงก์ได้ทันทีโดยไม่ต้องมีรหัสเข้าใช้ เห็นร่างเอกสารล่าสุดที่บันทึกไว้ แล้วกด ผ่าน หรือ ส่งกลับแก้ไข พร้อมความเห็น</p>
+            ${DOC.status === 'ผ่านการตรวจ' ? `<button class="primary" onclick="docStatus('ลงนามแล้ว')">ลงนามแล้ว · ปิดเรื่อง</button>` : ''}
+            ${DOC.logs.length ? `<ol class="rlog">${DOC.logs.slice().reverse().map(l => `<li class="${l.act==='ส่งกลับแก้ไข'?'bad':l.act==='ผ่านการตรวจ'?'ok':''}"><div><b>${esc(l.by)}</b> · ${esc(l.act)}<span>${esc(l.at)}</span></div>${l.text ? `<p>${esc(l.text)}</p>` : ''}</li>`).join('')}</ol>` : ''}
+            ${DOC.id ? `<div class="tools" style="margin-top:10px"><button class="btn" onclick="dupDoc()">ทำสำเนาเป็นฉบับใหม่</button><button class="danger" onclick="delDoc()">ลบเอกสาร</button></div>` : ''}
+          </div></section>
+      </div>
+      <div class="doc-prev"><div class="prev-h"><span>ตัวอย่างก่อนพิมพ์</span><span class="dim" id="pgInfo"></span></div><div class="paper-box" id="paperBox"></div></div>
+    </div>`;
+  $('#main').querySelectorAll('[data-k]').forEach(el => el.addEventListener(el.tagName === 'SELECT' || el.type === 'checkbox' || el.type === 'date' ? 'change' : 'input', docInput));
+  docPreview();
+}
+function docInput(e){
+  const el = e.target, k = el.dataset.k;
+  DOC.d[k] = el.type === 'checkbox' ? el.checked : el.value;
+  DOC_DIRTY = true; const dt = $('#dirty'); if (dt) dt.textContent = 'ยังไม่บันทึก';
+  lsSet('so_docdraft', DOC);
+  if (k === 'kind') return renderDocEditor();
+  clearTimeout(docInput.t); docInput.t = setTimeout(docPreview, 120);
+}
+function docPreview(){
+  const box = $('#paperBox'); if (!box) return;
+  const d = DOC.d, [w, h] = pageSize(d.paper, d.orient);
+  box.innerHTML = paperHTML(d);
+  const paper = box.firstChild, avail = box.clientWidth - 2, px = paper.offsetWidth;
+  const sc = Math.min(1, avail / px);
+  paper.style.transform = `scale(${sc})`; box.style.height = paper.offsetHeight * sc + 'px';
+  const pages = Math.max(1, Math.ceil(paper.offsetHeight / (h / 2.54 * 96) - 0.02));
+  $('#pgInfo').textContent = `${PAPER[d.paper]?.name || 'A4'} ${d.orient === 'landscape' ? 'แนวนอน' : 'แนวตั้ง'} · ประมาณ ${pages} หน้า`;
+}
+function docDate(d){
+  if (!d.date || d.dateStyle === 'blank') { const iso = d.date || D.today, [y, m] = iso.split('-').map(Number);
+    return d.dateStyle === 'blank' ? `<span class="blank-day"></span>${TM[m-1]} ${String(y + 543).slice(2)}` : ''; }
+  const [y, m, dd] = d.date.split('-').map(Number);
+  return d.dateStyle === 'full' ? `${dd} ${TMF[m-1]} ${y + 543}` : `${dd} ${TM[m-1]} ${String(y + 543).slice(2)}`;
+}
+function bodyHTML(text){
+  const lines = String(text || '').replace(/\r/g, '').split('\n'), out = [];
+  for (let i = 0; i < lines.length; i++) {
+    if (lines[i].includes('\t')) {
+      const rows = []; while (i < lines.length && lines[i].includes('\t')) rows.push(lines[i++].split('\t')); i--;
+      const n = Math.max(...rows.map(r => r.length));
+      out.push(`<table class="dtab">${rows.map((r, j) => `<tr>${Array.from({length:n}, (_, c) => { const v = r[c] ?? '', num = j && /^-?[\d,]+(\.\d+)?$/.test(v.trim());
+        return j === 0 ? `<th>${esc(v)}</th>` : `<td class="${num?'r':''}">${esc(v)}</td>`; }).join('')}</tr>`).join('')}</table>`);
+      continue;
+    }
+    const L = lines[i];
+    if (!L.trim()) { out.push('<div class="gap"></div>'); continue; }
+    const sub = /^\s*([0-9๐-๙]+[.)]|[-•])\s/.test(L);
+    out.push(`<p class="${sub ? 'sub' : 'para'}">${esc(L.trim())}</p>`);
+  }
+  return out.join('');
+}
+function docHTML(d){
+  const g = lsGet('so_garuda', ''), k = d.kind;
+  const garuda = (cm) => d.garuda && k !== 'gen' ? (g ? `<img class="garuda" src="${g}" style="height:${cm}cm" alt="">` : `<span class="garuda ph" style="height:${cm}cm;width:${cm*0.86}cm">ครุฑ</span>`) : '';
+  const opt = (lab, v) => v ? `<div class="drow"><b class="lb">${lab}</b><span>${esc(v)}</span></div>` : '';
+  const sign = `<div class="sign"><div class="sp"></div><div>(${esc(d.signName || '..................................................')})</div>${d.signPos ? `<div>${esc(d.signPos)}</div>` : ''}</div>`;
+  let h;
+  if (k === 'memo') {
+    h = `<div class="mhead">${garuda(1.5)}<div class="mtitle">บันทึกข้อความ</div></div>
+      <div class="mrow"><b class="hd">ส่วนราชการ</b><span>${esc(d.agency)}</span></div>
+      <div class="mrow two"><div><b class="hd">ที่</b><span>${esc(d.no)}</span></div><div><b class="hd">วันที่</b><span>${docDate(d)}</span></div></div>
+      <div class="mrow"><b class="hd">เรื่อง</b><span>${esc(d.subject)}</span></div>
+      <div class="drow to"><b class="lb">เรียน</b><span>${esc(d.to)}</span></div>
+      ${opt('อ้างถึง', d.ref)}${opt('สิ่งที่ส่งมาด้วย', d.encl)}
+      <div class="body">${bodyHTML(d.body)}</div>${sign}`;
+  } else if (k === 'ext') {
+    h = `<div class="xhead">${garuda(3)}</div>
+      <div class="xrow"><div>ที่ ${esc(d.no)}</div><div class="xaddr">${esc(d.agency).replace(/\n/g, '<br>')}</div></div>
+      <div class="xdate">${docDate(d)}</div>
+      <div class="drow"><b class="lb">เรื่อง</b><span>${esc(d.subject)}</span></div>
+      <div class="drow"><b class="lb">เรียน</b><span>${esc(d.to)}</span></div>
+      ${opt('อ้างถึง', d.ref)}${opt('สิ่งที่ส่งมาด้วย', d.encl)}
+      <div class="body">${bodyHTML(d.body)}</div>
+      <div class="closing">${esc(d.closing || 'ขอแสดงความนับถือ')}</div>${sign}
+      ${d.owner || d.phone ? `<div class="xfoot">${esc(d.owner)}${d.phone ? `<br>โทร. ${esc(d.phone)}` : ''}</div>` : ''}`;
+  } else {
+    h = `${d.subject ? `<div class="gtitle">${esc(d.subject)}</div>` : ''}<div class="body gen">${bodyHTML(d.body)}</div>
+      ${d.signName || d.signPos ? sign : ''}`;
+  }
+  const html = `<div class="doc k-${k}" style="font-size:${(Number(d.font) || 16) * 0.75}pt">${h}</div>`;
+  return d.thnum ? html.replace(/>([^<]*)</g, (m, t) => '>' + toTH(t) + '<') : html;
+}
+function paperHTML(d){
+  const [w, h] = pageSize(d.paper, d.orient);
+  const lines = `repeating-linear-gradient(to bottom,transparent 0,transparent calc(${h}cm - 1px),#e0574a calc(${h}cm - 1px),#e0574a ${h}cm)`;
+  return `<div class="paper" style="width:${w}cm;min-height:${h}cm;background-image:${lines}"><div class="pg-pad" style="padding:${docMargin(d)}">${docHTML(d)}</div></div>`;
+}
+function docMargin(d){ return d.kind === 'gen' ? '2cm 2cm 2cm 2.5cm' : '1.5cm 2cm 2cm 3cm'; }
+function printDoc(){ const d = DOC.d; printHTML(docHTML(d), {paper:d.paper, orient:d.orient, margin:docMargin(d), cls:'docprint'}); }
+function pickGaruda(){
+  const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*';
+  i.onchange = () => { const f = i.files[0]; if (!f) return; const r = new FileReader();
+    r.onload = () => { const img = new Image(); img.onload = () => {
+      const c = document.createElement('canvas'), H = 300; c.height = H; c.width = Math.round(img.width * H / img.height);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); lsSet('so_garuda', c.toDataURL('image/png'));
+      toast('บันทึกรูปครุฑในเครื่องนี้แล้ว'); renderDocEditor(); }; img.src = r.result; };
+    r.readAsDataURL(f); };
+  i.click();
+}
+function docPayload(){
+  const d = DOC.d;
+  return {id: DOC.id, kind: d.kind, title: d.subject || DOC_KINDS[d.kind], docNo: d.no, data: JSON.stringify(d), revised: DOC.status === 'ส่งแก้ไข'};
+}
+function afterDoc(r, msg){
+  setData(r); const x = docsOf().find(d => d.id === r.lastDoc);
+  if (x) DOC = {id:x.id, status:x.status, logs:x.logs, token:x.token, reviewer:x.reviewer, d: blankDoc(x.d)};
+  DOC_DIRTY = false; try { localStorage.removeItem('so_docdraft'); } catch(e) {}
+  render(); if (msg) toast(msg);
+}
+function saveDoc(){ return call('saveDoc', docPayload()).then(r => afterDoc(r, 'บันทึกเอกสารแล้ว')); }
+function sendReview(){
+  const who = $('#revName').value.trim();
+  const go2 = () => call('sendReview', DOC.id, who, '').then(r => { afterDoc(r, 'สร้างลิงก์ส่งตรวจแล้ว คัดลอกหรือส่งทาง LINE ได้เลย'); });
+  if (DOC_DIRTY || !DOC.id) call('saveDoc', docPayload()).then(r => { afterDoc(r); go2(); }); else go2();
+}
+function revokeReview(){ if (confirm('ยกเลิกลิงก์นี้? ผู้ที่มีลิงก์จะเปิดดูไม่ได้อีก')) call('revokeReview', DOC.id).then(r => afterDoc(r, 'ยกเลิกลิงก์แล้ว')); }
+function docStatus(s){ call('setDocStatus', DOC.id, s, '').then(r => afterDoc(r, 'บันทึกสถานะ ' + s)); }
+function dupDoc(){ DOC = {id:'', status:'ร่าง', logs:[], token:'', d:{...DOC.d}}; DOC_DIRTY = true; renderDocEditor(); toast('สร้างสำเนาแล้ว กดบันทึกเพื่อเก็บเป็นฉบับใหม่'); }
+function delDoc(){ if (confirm('ลบเอกสารนี้ถาวร?')) call('deleteDoc', DOC.id).then(r => { DOC = null; setData(r); toast('ลบแล้ว'); }); }
+function pagesBase(){ return IN_GOOGLE ? 'https://shadow-ops248.github.io/shadow-ops/' : location.origin + location.pathname.replace(/[^/]*$/, ''); }
+function reviewLink(id, token){ return pagesBase() + '?review=' + id + '.' + token; }
+function shareText(){ return `ขอความกรุณาตรวจร่างเอกสาร เรื่อง ${DOC.d.subject || ''}${DOC.reviewer ? ' (' + DOC.reviewer + ')' : ''}`; }
+function lineShare(link){ return 'https://line.me/R/msg/text/?' + encodeURIComponent(shareText() + '\n' + link); }
+function docDefaults(){
+  const dd = DOC_DEF();
+  openModal('var(--khaki)', `<h3>ข้อมูลหน่วยและผู้ลงนาม (ใส่ให้อัตโนมัติในเอกสารใหม่)</h3>
+    <form id="ddf" class="form" onsubmit="event.preventDefault();saveDocDefaults(formObj(this))">
+      <label class="full">ส่วนราชการ<input name="agency" value="${esc(dd.agency || D.settings.unit || '')}"></label>
+      <label>เลขที่หนังสือ (ขึ้นต้น)<input name="prefix" value="${esc(dd.prefix || '')}" placeholder="กห 0461.34/"></label>
+      <label>ผู้ตรวจประจำ<input name="reviewer" value="${esc(dd.reviewer || '')}" placeholder="หน.ผธก."></label>
+      <label>ยศ-ชื่อ ผู้ลงนาม<input name="signName" value="${esc(dd.signName || '')}"></label>
+      <label>ตำแหน่ง<input name="signPos" value="${esc(dd.signPos || '')}"></label>
+      <label class="full">ที่ตั้ง (หนังสือภายนอก)<input name="addr" value="${esc(dd.addr || '')}"></label>
+      <label>ส่วนราชการเจ้าของเรื่อง<input name="owner" value="${esc(dd.owner || '')}"></label>
+      <label>โทร.<input name="phone" value="${esc(dd.phone || '')}"></label>
+    </form>
+    <div class="actions"><button class="btn" onclick="closeModal()">ยกเลิก</button><button class="primary" onclick="$('#ddf').requestSubmit()">บันทึก</button></div>`);
+}
+function saveDocDefaults(o){ call('saveSetting', 'docDefaults', JSON.stringify(o)).then(d => { closeModal(); setData(d); toast('บันทึกแล้ว'); }); }
+async function aiDraft(){
+  const d = DOC.d;
+  const ask = prompt('อยากให้ร่างเรื่องอะไร บอกรายละเอียดสั้น ๆ (ใคร ทำอะไร จำนวนเงิน วันที่)', d.subject || '');
+  if (ask === null) return;
+  toast('ผู้ช่วยกำลังร่าง…');
+  const system = `คุณเป็นเสมียนงานสารบรรณของกองทัพบก เขียนเนื้อความหนังสือราชการภาษาไทย ตามระเบียบงานสารบรรณ ใช้ภาษาราชการสุภาพ กระชับ
+ชนิดเอกสาร: ${DOC_KINDS[d.kind]} เรื่อง: ${d.subject || '-'} เรียน: ${d.to || '-'} หน่วย: ${d.agency || '-'}
+ตอบเฉพาะเนื้อความ ไม่ต้องมีหัวหนังสือ คำขึ้นต้น เรียน ลงชื่อ หรือ markdown แบ่งเป็นย่อหน้าละบรรทัด เว้นบรรทัดว่างระหว่างย่อหน้า
+ย่อหน้าแรกขึ้นต้นด้วย "ตามที่" หรือ "ด้วย" ย่อหน้าสุดท้ายเป็นคำลงท้าย เช่น "จึงเรียนมาเพื่อกรุณาพิจารณา" ถ้ามีจำนวนเงินให้เขียนตัวเลขและคำอ่านในวงเล็บ ส่วนที่ไม่รู้ให้เว้นเป็นจุดไข่ปลา`;
+  try {
+    const r = await callX(true, 'aiChat', {system, plain:true, messages:[{role:'user', text: ask + (d.body ? '\n\nร่างเดิม:\n' + d.body : '')}]});
+    const text = String(r.text || '').replace(/\*\*/g, '').replace(/^#+\s*/gm, '').trim();
+    if (!text) return toast('ผู้ช่วยไม่ได้ส่งข้อความกลับมา', true);
+    if (d.body && !confirm('แทนที่เนื้อความเดิมด้วยร่างจากผู้ช่วย?\n\n' + text.slice(0, 400) + (text.length > 400 ? '…' : ''))) return;
+    DOC.d.body = text; DOC_DIRTY = true; renderDocEditor(); toast('ใส่ร่างแล้ว ตรวจทานก่อนบันทึก');
+  } catch(e) { toast('ผู้ช่วยร่างไม่ได้: ' + (e.message || e), true); }
+}
+
+/* ----- หน้าตรวจเอกสารสำหรับหน่วยเหนือ (เปิดจากลิงก์ ?review=) ----- */
+let RV = null;
+function startReview(param){
+  const [id, token] = String(param).split('.');
+  document.body.classList.add('review-mode');
+  $('#rail').innerHTML = ''; $('#tabbar').innerHTML = ''; $('#tbAdd').style.display = 'none';
+  $('#tbEye').textContent = 'REVIEW'; $('#tbTitle').textContent = 'ตรวจร่างเอกสารก่อนลงนาม';
+  if (!HAS_API) { $('#main').innerHTML = '<div class="boot"><b>SHADOW OPS</b>ยังไม่ได้ตั้งค่าลิงก์เซิร์ฟเวอร์ (config.json)</div>'; return; }
+  callX(true, 'reviewGet', id, token).then(r => { RV = {...r, id, token}; renderReview(); })
+    .catch(e => { $('#main').innerHTML = `<div class="boot"><b>SHADOW OPS</b>${esc(e.message || e)}</div>`; });
+}
+function renderReview(){
+  let d = {}, logs = []; try { d = blankDocLite(JSON.parse(RV.data || '{}')); } catch(e) {} try { logs = JSON.parse(RV.log || '[]'); } catch(e) {}
+  RV.d = d;
+  const [w, h] = pageSize(d.paper, d.orient);
+  const closed = RV.status === 'ลงนามแล้ว';
+  $('#main').innerHTML = `
+    <div class="rv-top"><div><div class="dim">${esc(RV.unit || '')} · ${DOC_KINDS[RV.kind] || ''}</div><h2>${esc(RV.title)}</h2></div>${docPill(RV.status)}
+      <button class="btn" onclick="printHTML(docHTML(RV.d),{paper:RV.d.paper,orient:RV.d.orient,margin:docMargin(RV.d),cls:'docprint'})">พิมพ์ / PDF</button></div>
+    <div class="rv-grid">
+      <div class="paper-box" id="paperBox">${paperHTML(d)}</div>
+      <div>
+        <section class="panel"><div class="panel-head"><h3>ผลการตรวจ</h3></div>
+          ${closed ? '<div class="empty">เอกสารนี้ลงนามแล้ว</div>' : `<div class="form">
+            <label class="full">ยศ-ชื่อ ผู้ตรวจ<input id="rvName" value="${esc(lsGet('so_rvname', ''))}" placeholder="เช่น พ.ต. ............"></label>
+            <label class="full">ความเห็น / จุดที่ให้แก้<textarea id="rvText" rows="5" placeholder="เช่น ย่อหน้า 2 แก้จำนวนเงินเป็น ..."></textarea></label></div>
+          <div class="actions"><button class="btn" onclick="rvSend('ความเห็น')">ส่งความเห็น</button><button class="danger" onclick="rvSend('แก้ไข')">ส่งกลับแก้ไข</button><button class="primary" onclick="rvSend('ผ่าน')">✓ ผ่าน ลงนามได้</button></div>`}
+        </section>
+        <section class="panel"><div class="panel-head"><h3>ประวัติ</h3></div>
+          ${logs.length ? `<ol class="rlog" style="padding:12px 16px">${logs.slice().reverse().map(l => `<li class="${l.act==='ส่งกลับแก้ไข'?'bad':l.act==='ผ่านการตรวจ'?'ok':''}"><div><b>${esc(l.by)}</b> · ${esc(l.act)}<span>${esc(l.at)}</span></div>${l.text ? `<p>${esc(l.text)}</p>` : ''}</li>`).join('')}</ol>` : '<div class="empty">-</div>'}
+        </section>
+      </div>
+    </div>`;
+  const box = $('#paperBox'), paper = box.firstChild, sc = Math.min(1, (box.clientWidth - 2) / paper.offsetWidth);
+  paper.style.transform = `scale(${sc})`; box.style.height = paper.offsetHeight * sc + 'px';
+}
+function blankDocLite(x){ return Object.assign({kind: RV.kind || 'memo', paper:'A4', orient:'portrait', font:16, thnum:true, garuda:true, dateStyle:'short'}, x); }
+function rvSend(decision){
+  const name = $('#rvName').value.trim(), text = $('#rvText').value.trim();
+  if (!name) return toast('ใส่ยศ-ชื่อผู้ตรวจก่อน', true);
+  if (decision === 'แก้ไข' && !text) return toast('เขียนว่าให้แก้ตรงไหนก่อน', true);
+  lsSet('so_rvname', name);
+  callX(false, 'reviewSubmit', RV.id, RV.token, name, decision, text).then(r => { RV = {...RV, ...r}; renderReview(); toast(decision === 'ผ่าน' ? 'บันทึกผล ผ่านการตรวจ แล้ว' : 'ส่งความเห็นกลับแล้ว'); });
+}
+
+/* ----- เมนูเครื่องมือบนมือถือ ----- */
+function moreMenu(){
+  openModal('var(--khaki)', `<h3>เครื่องมือ</h3><div class="qa">
+    <button style="--c:var(--khaki)" onclick="closeModal();go('calendar')"><b>ปฏิทินกำหนดส่ง</b><span>รายเดือน 3 เดือน ทั้งปี</span></button>
+    <button style="--c:var(--khaki)" onclick="closeModal();go('docs')"><b>งานเอกสาร</b><span>ร่าง พิมพ์ ส่งหน่วยเหนือตรวจ${docNeeds() ? ' · มีผลตรวจ ' + docNeeds() : ''}</span></button>
+    <button style="--c:var(--khaki)" onclick="closeModal();toggleCalc(true)"><b>เครื่องคิดเลข</b><span>คิดเลข รวมยอด คำอ่านจำนวนเงิน นับวัน</span></button>
+    <button style="--c:var(--khaki)" onclick="closeModal();go('system')"><b>ระบบและการอัปเดต</b><span>เวอร์ชัน ติดตั้งอัปเดต</span></button>
+  </div><div class="actions"><button class="btn" onclick="closeModal()">ปิด</button></div>`);
+}
+
+
+/* =====================================================================
+   จ่ายตรง: ทะเบียนบุคคลเข้า-ออกรายเดือน เงินที่ได้รับ และแฟ้มหลักฐานคำสั่ง (สำหรับ สตน.ทบ.)
+   ===================================================================== */
+const PAY_TYPES = ['เงินเดือน','พ.ด.ร.','พ.ส.ร.','ว.ฐ.','เงินประจำตำแหน่ง','ค่าตอบแทน','ค่าเช่าบ้าน','ค่ารถประจำตำแหน่ง','เงินเพิ่มค่าครองชีพ','อื่น ๆ'];
+const IN_TYPES = ['รับโอน (ย้ายเข้า)','บรรจุใหม่','กลับจากช่วยราชการ','อื่น ๆ'];
+const OUT_TYPES = ['โอนย้าย (ย้ายออก)','ไปช่วยราชการ','ปลด / พ้นราชการ','เกษียณอายุ','ลาออก','ถึงแก่กรรม','อื่น ๆ'];
+const DOC_TAGS = ['คำสั่งรับโอน/บรรจุ','คำสั่งย้ายออก'];
+let pTab = 'month', pQ = '';
+function peopleOf(){
+  return (D.people || []).map(p => { let pay = []; try { pay = JSON.parse(p.pay || '[]'); } catch(e) {} return {...p, payList: pay}; });
+}
+const pFiles = id => (D.files || []).filter(f => f.taskId === id);
+const fileTag = f => (String(f.name).match(/^\[([^\]]+)\]/) || [])[1] || '';
+function evidence(p){
+  const files = pFiles(p.id), tags = files.map(fileTag);
+  const need = p.payList.filter(x => x.type).map(x => x.type);
+  if (p.inOrder || p.inFrom) need.push('คำสั่งรับโอน/บรรจุ');
+  if (p.outDate) need.push('คำสั่งย้ายออก');
+  const miss = need.filter(t => !tags.includes(t));
+  return {need: need.length, have: need.length - miss.length, miss};
+}
+const inMonth = (iso, m) => String(iso || '').slice(0, 7) === m;
+function monthNav(){
+  return `<div class="mnav"><button title="เดือนก่อน" onclick="month='${addMonths(month,-1)}';render()">‹</button><b>${thMonth(month)}</b><button title="เดือนหน้า" onclick="month='${addMonths(month,1)}';render()">›</button>${month !== D.today.slice(0,7) ? `<button class="ghost" onclick="month='${D.today.slice(0,7)}';render()">เดือนนี้</button>` : ''}</div>`;
+}
+function peoplePanel(){
+  const all = peopleOf();
+  const ins = all.filter(p => inMonth(p.inDate, month)), outs = all.filter(p => inMonth(p.outDate, month));
+  const active = all.filter(p => !p.outDate || p.outDate > D.today);
+  const lack = all.filter(p => evidence(p).miss.length);
+  const q = pQ.trim().toLowerCase();
+  let list = pTab === 'month' ? [...ins, ...outs.filter(p => !ins.includes(p))] : pTab === 'lack' ? lack : pTab === 'out' ? all.filter(p => p.outDate) : active;
+  if (q) list = all.filter(p => [p.name, p.idNo, p.position, p.inFrom, p.outTo, p.inOrder, p.outOrder, ...p.payList.map(x => x.type + ' ' + (x.order || ''))].join(' ').toLowerCase().includes(q));
+  list = list.slice().sort((a, b) => String(b.outDate || b.inDate).localeCompare(String(a.outDate || a.inDate)));
+  const tab = (k, l, n) => `<button class="${pTab===k && !q?'on':''}" onclick="pTab='${k}';pQ='';render()">${l} ${n}</button>`;
+  return `<section class="panel" id="pWrap" style="--c:var(--blue)">
+    <div class="panel-head"><h3>ทะเบียนบุคคลจ่ายตรง · เข้า-ออก</h3>${monthNav()}
+      <div class="tools"><input type="search" placeholder="ค้นหา ชื่อ คำสั่ง หน่วย" value="${esc(pQ)}" oninput="pSearch(this.value)" id="pSearch">
+        <button class="btn" onclick="printPeople()">พิมพ์รายงาน</button><button class="primary" onclick="editPerson()">+ รับเข้า / เพิ่มบุคคล</button></div></div>
+    <div class="stats">
+      <div class="stat"><b class="t-green">${ins.length}</b><span>รับเข้า ${TM[Number(month.slice(5))-1]}</span></div>
+      <div class="stat"><b class="${outs.length?'t-amber':''}">${outs.length}</b><span>ออก ${TM[Number(month.slice(5))-1]}</span></div>
+      <div class="stat"><b>${active.length}</b><span>สังกัดอยู่ในทะเบียน</span></div>
+      <div class="stat"><b class="${lack.length?'t-red':'t-green'}">${lack.length}</b><span>หลักฐานยังไม่ครบ</span></div>
+    </div>
+    <div class="ptabs seg">${tab('month', 'เข้า-ออกเดือนนี้', ins.length + outs.length)}${tab('active', 'สังกัดอยู่', active.length)}${tab('out', 'ออกแล้ว', all.filter(p => p.outDate).length)}${tab('lack', 'หลักฐานไม่ครบ', lack.length)}</div>
+    ${list.length ? `<div class="tw"><table><thead><tr><th>ยศ-ชื่อ</th><th>เข้า</th><th>ออก</th><th>เงินที่ได้รับ</th><th>หลักฐาน</th></tr></thead><tbody>
+      ${list.map(p => { const ev = evidence(p); return `<tr class="click" onclick="editPerson('${p.id}')">
+        <td><b style="font-weight:500">${esc(p.name)}</b>${p.position ? `<div class="dim">${esc(p.position)}</div>` : ''}</td>
+        <td class="nowrap">${p.inDate ? `${thDate(p.inDate)}<div class="dim">${esc(p.inType ? p.inType.replace(/ \(.*\)/,'') : '')}${p.inFrom ? ' จาก ' + esc(p.inFrom) : ''}</div>` : '<span class="dim">-</span>'}</td>
+        <td class="nowrap">${p.outDate ? `<span class="t-amber">${thDate(p.outDate)}</span><div class="dim">${esc(p.outType ? p.outType.replace(/ \(.*\)/,'') : '')}${p.outTo ? ' ไป ' + esc(p.outTo) : ''}</div>` : '<span class="dim">-</span>'}</td>
+        <td>${p.payList.length ? p.payList.map(x => `<span class="paychip">${esc(x.type)}${x.amount ? ' ' + money(x.amount) : ''}</span>`).join(' ') : '<span class="dim">-</span>'}</td>
+        <td class="nowrap">${ev.need ? `<span class="${ev.miss.length?'t-red':'t-green'}">${ev.have}/${ev.need}</span>${ev.miss.length ? `<div class="dim">ขาด ${esc(ev.miss.slice(0,2).join(', '))}${ev.miss.length > 2 ? '…' : ''}</div>` : '<div class="dim">ครบ</div>'}` : `<span class="dim">${pFiles(p.id).length} ไฟล์</span>`}</td></tr>`; }).join('')}
+    </tbody></table></div>` : `<div class="empty">${q ? 'ไม่พบ' : pTab === 'month' ? 'เดือนนี้ยังไม่มีบันทึกคนเข้า-ออก' : 'ไม่มีรายการ'}</div>`}
+  </section>`;
+}
+
+function pSearch(v){
+  pQ = v; clearTimeout(pSearch.t);
+  pSearch.t = setTimeout(() => { const w = $('#pWrap'); if (!w) return; w.outerHTML = peoplePanel(); const i = $('#pSearch'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 300);
+}
+let PER = null, PP = [];
+function editPerson(id){
+  const p = id ? peopleOf().find(x => x.id === id) : {payList:[{type:'',amount:'',start:'',end:'',order:''}], inType: IN_TYPES[0], inDate: D.today};
+  if (!p) return;
+  PER = {...p, payList: (p.payList || []).map(x => ({...x}))}; PP = [];
+  openModal('var(--blue)', `<h3>${id ? 'แฟ้มบุคคล' : 'รับเข้า / เพิ่มบุคคล'} · จ่ายตรง</h3><div id="perBody"></div>
+    <div class="actions">${id ? `<button class="danger" onclick="delPerson()">ลบ</button>` : ''}<button class="btn" onclick="closeModal()">ยกเลิก</button><button class="primary" onclick="savePerson()">บันทึก</button></div>`);
+  $('#modal').classList.add('wide');
+  perRender();
+}
+function perRender(){
+  const p = PER, files = p.id ? pFiles(p.id) : [];
+  const opt = (arr, v) => arr.map(x => `<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
+  const tags = [...new Set([...p.payList.map(x => x.type).filter(Boolean), ...DOC_TAGS, 'อื่น ๆ'])];
+  $('#perBody').innerHTML = `
+    <div class="form" oninput="perField(event)" onchange="perField(event)">
+      <label class="full">ยศ-ชื่อ<input data-f="name" value="${esc(p.name)}" required maxlength="200" placeholder="ส.อ. สมชาย ใจดี"></label>
+      <label>เลขประจำตัว (ถ้ามี)<input data-f="idNo" value="${esc(p.idNo)}" maxlength="40"></label>
+      <label>ตำแหน่ง / สังกัดย่อย<input data-f="position" value="${esc(p.position)}" maxlength="200"></label>
+      <div class="full fgroup"><b>รับเข้า</b>
+        <label>ประเภท<select data-f="inType"><option value="">–</option>${opt(IN_TYPES, p.inType)}</select></label>
+        <label>วันที่รับเข้า (มีผล)<input type="date" data-f="inDate" value="${esc(p.inDate)}"></label>
+        <label>มาจากหน่วย<input data-f="inFrom" value="${esc(p.inFrom)}" maxlength="200"></label>
+        <label>ตามคำสั่ง (ที่/ลงวันที่)<input data-f="inOrder" value="${esc(p.inOrder)}" maxlength="200" placeholder="คำสั่ง ทบ. ที่ .../69"></label></div>
+      <div class="full fgroup out"><b>ออก</b> <span class="dim">เว้นว่างถ้ายังสังกัดอยู่</span>
+        <label>ประเภท<select data-f="outType"><option value="">–</option>${opt(OUT_TYPES, p.outType)}</select></label>
+        <label>วันที่ออก (มีผล)<input type="date" data-f="outDate" value="${esc(p.outDate)}"></label>
+        <label>ไปหน่วย<input data-f="outTo" value="${esc(p.outTo)}" maxlength="200"></label>
+        <label>ตามคำสั่ง<input data-f="outOrder" value="${esc(p.outOrder)}" maxlength="200"></label></div>
+    </div>
+    <div class="paytab"><div class="lbl">เงินที่ได้รับ และคำสั่งอ้างอิง</div>
+      <div class="tw"><table><thead><tr><th>ประเภทเงิน</th><th>บาท/เดือน</th><th>ตั้งแต่</th><th>ถึง</th><th>คำสั่งที่</th><th>หลักฐาน</th><th></th></tr></thead><tbody>
+      ${p.payList.map((x, i) => { const has = x.type && files.some(f => fileTag(f) === x.type);
+        return `<tr><td><input list="payTypes" value="${esc(x.type)}" oninput="PER.payList[${i}].type=this.value" onchange="perRender()" placeholder="เลือก/พิมพ์"></td>
+        <td><input value="${esc(x.amount)}" inputmode="decimal" oninput="PER.payList[${i}].amount=this.value" style="width:100px"></td>
+        <td><input type="date" value="${esc(x.start)}" onchange="PER.payList[${i}].start=this.value"></td>
+        <td><input type="date" value="${esc(x.end)}" onchange="PER.payList[${i}].end=this.value"></td>
+        <td><input value="${esc(x.order)}" oninput="PER.payList[${i}].order=this.value" placeholder="คำสั่ง ... ที่ .../.."></td>
+        <td class="nowrap">${x.type ? (has ? '<span class="t-green">✓ มีไฟล์</span>' : PP.some(f => f.tag === x.type) ? '<span class="t-amber">รออัปโหลด</span>' : '<span class="t-red">ยังไม่มี</span>') : ''}</td>
+        <td><button class="x" title="ลบแถว" onclick="PER.payList.splice(${i},1);perRender()">×</button></td></tr>`; }).join('')}
+      </tbody></table></div>
+      <datalist id="payTypes">${PAY_TYPES.map(t => `<option>${t}</option>`).join('')}</datalist>
+      <button class="btn" style="margin-top:8px" onclick="PER.payList.push({type:'',amount:'',start:'',end:'',order:''});perRender()">+ เพิ่มรายการเงิน</button>
+    </div>
+    <div class="attach">
+      <div class="lbl">แฟ้มหลักฐาน (คำสั่งเงินเพิ่ม คำสั่งรับโอน/ย้าย) เก็บใน Google Drive โฟลเดอร์ จ่ายตรง › แฟ้มบุคคล › ${esc(p.name || 'ชื่อบุคคล')}</div>
+      <div class="files">${files.map(f => `<div class="file"><span class="ftag">${esc(fileTag(f) || 'ทั่วไป')}</span><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(String(f.name).replace(/^\[[^\]]+\]\s*/, ''))}</a><em>${kb(f.size)}</em><button title="ลบไฟล์" onclick="delFile('${f.id}')">×</button></div>`).join('')}
+        ${PP.map((f, i) => `<div class="file pending"><span class="ftag">${esc(f.tag)}</span><span class="n">${esc(f.file.name)}</span><em>${kb(f.file.size)} · รอบันทึก</em><button onclick="PP.splice(${i},1);perRender()">×</button></div>`).join('')}</div>
+      <div class="tools"><label style="font-size:12px;color:var(--muted)">แนบเป็นหลักฐานของ <select id="ppTag">${tags.map(t => `<option>${esc(t)}</option>`).join('')}</select></label></div>
+      <label class="dz" style="margin-top:6px" ondragover="event.preventDefault();this.classList.add('hot')" ondragleave="this.classList.remove('hot')" ondrop="event.preventDefault();event.stopPropagation();ppAdd([...event.dataTransfer.files])">
+        ลากไฟล์คำสั่ง (PDF/รูปถ่าย) มาวาง หรือ <u>เลือกไฟล์</u><input type="file" multiple hidden accept="application/pdf,image/*,.doc,.docx,.xlsx" onchange="ppAdd([...this.files]);this.value=''"></label>
+    </div>
+    <div class="form"><label class="full">หมายเหตุ<textarea data-f="note" maxlength="2000" oninput="PER.note=this.value">${esc(p.note)}</textarea></label></div>`;
+}
+function perField(e){ const k = e.target.dataset && e.target.dataset.f; if (k) PER[k] = e.target.value; }
+function ppAdd(files){
+  const tag = ($('#ppTag') || {}).value || 'อื่น ๆ';
+  files.forEach(f => { if (f.size > 20*1048576) toast(f.name + ' ใหญ่เกิน 20 MB', true); else PP.push({file:f, tag}); });
+  perRender();
+}
+async function savePerson(){
+  const p = PER;
+  if (!String(p.name || '').trim()) return toast('ใส่ยศ-ชื่อก่อน', true);
+  if (p.outDate && p.inDate && p.outDate < p.inDate) return toast('วันที่ออกต้องไม่ก่อนวันที่รับเข้า', true);
+  const obj = {id:p.id || '', name:p.name, idNo:p.idNo, position:p.position, inType:p.inType, inDate:p.inDate, inFrom:p.inFrom, inOrder:p.inOrder,
+    outType:p.outType, outDate:p.outDate, outTo:p.outTo, outOrder:p.outOrder, note:p.note,
+    pay: JSON.stringify(p.payList.filter(x => x.type || x.amount || x.order))};
+  let d; try { d = await call('savePerson', obj); } catch(e) { return; }
+  setData(d);
+  const id = obj.id || d.lastId, list = PP.slice(); PP = [];
+  for (let i = 0; i < list.length; i++) {
+    toast(`กำลังอัปโหลดหลักฐาน ${i+1}/${list.length}: ${list[i].file.name}`);
+    try { setData(await call('uploadFile', id, `[${list[i].tag}] ${list[i].file.name}`, list[i].file.type, await fileB64(list[i].file))); } catch(e) { return; }
+  }
+  closeModal(); toast(list.length ? `บันทึกแล้ว แนบหลักฐาน ${list.length} ไฟล์` : 'บันทึกแล้ว');
+}
+function delPerson(){ if (confirm('ลบ ' + PER.name + ' ออกจากทะเบียน? (ไฟล์หลักฐานใน Drive ยังอยู่)')) call('deletePerson', PER.id).then(d => { closeModal(); setData(d); toast('ลบแล้ว'); }); }
+function printPeople(){
+  openModal('var(--blue)', `<h3>พิมพ์รายงานจ่ายตรง</h3>
+    <form id="ppf" class="form" onsubmit="event.preventDefault();doPrintPeople(formObj(this))">
+      <label class="full">รายงาน<select name="kind"><option value="move">ความเคลื่อนไหวกำลังพล (เข้า-ออก) ประจำ${thMonth(month)}</option>
+        <option value="audit">บัญชีเงินเพิ่มและหลักฐานคำสั่ง (ประกอบการตรวจ สตน.ทบ.)</option></select></label>
+      ${paperFields({paper: PRINT_OPT.paper, orient:'landscape'})}
+    </form>
+    <div class="actions"><button class="btn" onclick="closeModal()">ยกเลิก</button><button class="primary" onclick="$('#ppf').requestSubmit()">พิมพ์</button></div>`);
+}
+function doPrintPeople(o){
+  closeModal();
+  const all = peopleOf(), dd = DOC_DEF(), unit = esc(D.settings.unit || '');
+  const pays = p => p.payList.map(x => `${esc(x.type)}${x.amount ? ' ' + money(x.amount) : ''}`).join(', ');
+  const sign = `<div class="rpt-sign">(ลงชื่อ)................................................ ผู้รายงาน<br>(${esc(dd.signName || '................................................')})<br>${esc(dd.signPos || 'เจ้าหน้าที่จ่ายตรง')}</div>`;
+  let html;
+  if (o.kind === 'move') {
+    const ins = all.filter(p => inMonth(p.inDate, month)), outs = all.filter(p => inMonth(p.outDate, month));
+    const tb = (rows, out) => rows.length ? `<table><thead><tr><th>ลำดับ</th><th>ยศ-ชื่อ</th><th>ตำแหน่ง</th><th>วันที่มีผล</th><th>${out ? 'ไปหน่วย' : 'มาจากหน่วย'}</th><th>ประเภท</th><th>ตามคำสั่ง</th><th>เงินที่ได้รับ</th></tr></thead><tbody>
+      ${rows.map((p, i) => `<tr><td class="c">${i+1}</td><td>${esc(p.name)}</td><td>${esc(p.position)}</td><td>${thDate(out ? p.outDate : p.inDate)}</td><td>${esc(out ? p.outTo : p.inFrom)}</td><td>${esc(out ? p.outType : p.inType)}</td><td>${esc(out ? p.outOrder : p.inOrder)}</td><td>${pays(p)}</td></tr>`).join('')}</tbody></table>` : '<p>- ไม่มี -</p>';
+    html = `<div class="rpt" style="font-size:13pt"><h1>รายงานความเคลื่อนไหวกำลังพล (จ่ายตรง) ประจำเดือน ${thMonth(month)}</h1><p>${unit} · พิมพ์ ${thDate(D.today, true)}</p>
+      <h2>1. รับเข้า ${ins.length} นาย</h2>${tb(ins, false)}<h2>2. ออก ${outs.length} นาย</h2>${tb(outs, true)}${sign}</div>`;
+  } else {
+    const rows = all.filter(p => !p.outDate || inMonth(p.outDate, month) || p.outDate >= month + '-01');
+    let n = 0;
+    html = `<div class="rpt" style="font-size:12pt"><h1>บัญชีการรับเงินเพิ่มและหลักฐานคำสั่ง</h1><p>${unit} · ข้อมูล ณ ${thDate(D.today, true)} · ประกอบการตรวจของ สตน.ทบ.</p>
+      <table><thead><tr><th>ลำดับ</th><th>ยศ-ชื่อ</th><th>ประเภทเงิน</th><th>บาท/เดือน</th><th>ตั้งแต่</th><th>ถึง</th><th>ตามคำสั่ง</th><th>หลักฐาน</th></tr></thead><tbody>
+      ${rows.flatMap(p => { const fl = pFiles(p.id), list = p.payList.length ? p.payList : [{}];
+        return list.map((x, j) => `<tr><td class="c">${j ? '' : ++n}</td><td>${j ? '' : esc(p.name)}</td><td>${esc(x.type || '-')}</td><td class="num">${x.amount ? money(x.amount) : ''}</td><td>${thDate(x.start)}</td><td>${x.end ? thDate(x.end) : (x.type ? 'ปัจจุบัน' : '')}</td><td>${esc(x.order || '')}</td><td>${x.type ? (fl.some(f => fileTag(f) === x.type) ? 'มี' : 'ไม่มี') : ''}</td></tr>`); }).join('')}
+      </tbody></table>${sign}</div>`;
+  }
+  printHTML(html, {paper:o.paper, orient:o.orient, margin:'1.5cm'});
+}
+
 /* ---------- start ---------- */
 function showLogin(msg){
   $('#rail').innerHTML = ''; $('#tabbar').innerHTML = ''; $('#tbAdd').style.display = 'none';
@@ -1993,6 +2906,8 @@ async function start(){
   } catch(e) {}
   if (!/^https:\/\/script\.google\.com\//.test(API_URL)) { try { API_URL = localStorage.getItem('so_api') || API_URL; } catch(e) {} }
   HAS_API = /^https:\/\/script\.google\.com\//.test(API_URL);
+  const rv = new URLSearchParams(location.search).get('review');
+  if (rv) return startReview(rv);
   if (!HAS_API || !getKey()) showLogin();
   else boot();
 }
