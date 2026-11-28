@@ -109,6 +109,31 @@ main{width:100%;max-width:1240px;padding:22px clamp(16px,3vw,32px) 100px}
 .strip .d.today{color:var(--text);font-weight:600}
 .strip .d em{font-style:normal;font:600 12px var(--disp);color:var(--text)}
 
+/* ----- นาฬิกา + ปฏิทินเล็ก ----- */
+.clock{display:flex;flex-direction:column;line-height:1.15}
+.clock b{font:600 24px var(--disp);letter-spacing:.04em;color:var(--text);font-variant-numeric:tabular-nums}
+.clock span{font-size:12px;color:var(--muted)}
+.hello{justify-content:space-between}
+.bigclock{text-align:right}
+.bigclock b{display:block;font:600 clamp(34px,5vw,52px)/1 var(--disp);letter-spacing:.03em;font-variant-numeric:tabular-nums;color:var(--khaki)}
+.bigclock span{font-size:13px;color:var(--muted)}
+.tb-clock{font:600 18px var(--disp);font-variant-numeric:tabular-nums;color:var(--khaki);white-space:nowrap}
+.mini{padding:10px 14px 14px}
+.mini-h{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.mini-h b{flex:1;font:600 15px var(--disp)}
+.mini-h button{background:none;border:1px solid var(--line2);color:var(--text);width:32px;height:32px}
+.mini-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
+.mini-g .w{font:600 11px var(--disp);color:var(--muted);padding:4px 0}
+.mini-g button{background:none;border:0;color:var(--text);font:500 13px var(--disp);padding:7px 0 9px;position:relative;min-height:36px}
+.mini-g button:hover{background:var(--panel2)}
+.mini-g button.out{color:#4d5546}
+.mini-g button.sun{color:var(--red)}
+.mini-g button.out.sun{color:#5a3a35}
+.mini-g button.today{background:var(--khaki);color:var(--ink)}
+.mini-g button i{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);display:flex;gap:2px}
+.mini-g button i em{width:4px;height:4px;border-radius:50%;background:var(--c,var(--khaki))}
+.mini-g button.today i em{background:var(--ink)}
+
 /* ----- ปฏิทิน ----- */
 .cal-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
 .cal-head h2{margin:0 auto 0 0;font:600 24px var(--disp)}
@@ -338,7 +363,10 @@ input,select,textarea{border-radius:2px}
   #print td.num{text-align:right}
 }
 /* ----- มือถือ: แถบล่างแบบแอป ----- */
+@media (max-width:1100px){.tb-clock{display:none}}
 @media (max-width:900px){
+  .bigclock{text-align:left}
+  .bigclock b{font-size:34px}
   .shell{display:block}
   .rail{display:none}
   .topbar{padding:10px 14px;gap:10px}
@@ -379,6 +407,7 @@ input,select,textarea{border-radius:2px}
       <div class="tb-search" id="tbSearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
         <input id="gq" type="search" placeholder="ค้นหางาน รายชื่อ เลขหนังสือ" autocomplete="off" oninput="globalSearch(this.value)"></div>
       <button class="ib" title="ค้นหา" onclick="toggleSearch()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
+      <div class="tb-clock" data-clock="hms"></div>
       <button class="primary" id="tbAdd" onclick="quickAdd()" style="display:none">+ <span class="tb-add-t">งานใหม่</span></button>
       <button class="ib" title="ระบบ" onclick="go('system')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     </header>
@@ -393,8 +422,8 @@ input,select,textarea{border-radius:2px}
 
 <script>
 /* ===== ตั้งค่าแอปบน GitHub Pages: วางลิงก์เว็บแอป (ลงท้ายด้วย /exec) ไว้ในเครื่องหมายคำพูดด้านล่าง ===== */
-let API_URL = 'วางลิงก์เว็บแอปตรงนี้';   // เว้นไว้ได้ ถ้ามีไฟล์ config.json บน GitHub
-const APP_VERSION = '2.0.0';   // เวลาอัปเดตแอป ให้เปลี่ยนเลขนี้และเลขใน version.json ให้ตรงกัน
+let API_URL = 'https://script.google.com/macros/s/AKfycbyDX16oVVo8PmiRUPn9MeIJJ4nfNIJLPZ6tRwVf0pb1lomSonAp7i1HQLIlFXKmwb1eTA/exec';   // เว้นไว้ได้ ถ้ามีไฟล์ config.json บน GitHub
+const APP_VERSION = '2.1.1';   // เวลาอัปเดตแอป ให้เปลี่ยนเลขนี้และเลขใน version.json ให้ตรงกัน
 /* ======================================================================================== */
 
 const SECTIONS = [
@@ -522,7 +551,7 @@ function render(){
     ${item('calendar', 'ปฏิทินกำหนดส่ง')}
     ${item('system', 'ระบบและการอัปเดต')}
     ${!IN_GOOGLE && !isStandalone() ? `<button class="nv" onclick="installApp()" style="--c:var(--khaki)">${ico('install')}<span class="nm">ติดตั้งแอป</span></button>` : ''}
-    <div class="foot"><b>${thDate(D.today, true)}</b>
+    <div class="foot"><div class="clock"><b data-clock="hms"></b><span data-clock="date"></span></div>
       <button onclick="checkUpdate(true)">SHADOW OPS v${APP_VERSION} · ตรวจอัปเดต</button>
       ${IN_GOOGLE ? '' : `<button onclick="if(confirm('ออกจากระบบในเครื่องนี้?'))logout()">ออกจากระบบ</button>`}</div>`;
   const tab = (v, name, c, badge) => `<button class="${view===v?'on':''}" style="${c?'--c:'+c:''}" onclick="go('${v}')">${ico(v)}${badge ? `<span class="badge">${badge}</span>` : ''}<span>${name}</span></button>`;
@@ -595,7 +624,8 @@ function renderOverview(){
         <button class="actbtn" onclick="month='${m}';toggleCheck(${x.i},true)">✓ ทำแล้ว</button></li>`;
     }).join('')}</ul>` : '<div class="empty">ไม่มีภารกิจเร่งด่วน งานทั้งหมดอยู่ในกำหนด</div>';
   $('#main').innerHTML = `
-    <div class="hello"><h2>วัน${WEEKDAY[now.getDay()]}ที่ ${thDate(D.today, true)}</h2><p>${over ? `มี <b class="t-red">${over} งานเกินกำหนด</b> ควรเคลียร์ก่อน` : 'ไม่มีงานเกินกำหนด'}</p></div>
+    <div class="hello"><div><h2 data-clock="day">วัน${WEEKDAY[now.getDay()]}ที่ ${thDate(D.today, true)}</h2><p>${over ? `มี <b class="t-red">${over} งานเกินกำหนด</b> ควรเคลียร์ก่อน` : 'ไม่มีงานเกินกำหนด'}</p></div>
+      <div class="bigclock"><b data-clock="hms"></b><span>เวลาประเทศไทย</span></div></div>
     <div class="kpis">
       <div class="kpi"><b>${open.length}</b><span>งานค้างทั้งหมด</span></div>
       <div class="kpi" style="--k:var(--red)"><b>${over}</b><span>เกินกำหนด</span></div>
@@ -607,12 +637,53 @@ function renderOverview(){
         <section class="panel" style="--c:var(--red)"><div class="panel-head"><h3>ภารกิจเร่งด่วน</h3><span class="dim">เกินกำหนด ครบใน 3 วัน และงานประจำเดือนใกล้กำหนด</span></div>${mlist}</section>
         <section class="panel"><div class="panel-head"><h3>งานที่ครบกำหนด 2 สัปดาห์ข้างหน้า</h3><button class="ghost" onclick="go('calendar')">ดูปฏิทิน</button></div><div class="strip">${strip}</div></section>
       </div>
-      <div class="grid">${cards}</div>
+      <div><section class="panel" style="margin-bottom:12px"><div class="panel-head"><h3>ปฏิทิน</h3><button class="ghost" onclick="go('calendar')">เต็มจอ</button></div><div class="mini" id="mini">${miniCal()}</div></section>
+      <div class="grid">${cards}</div></div>
     </div>`;
+  tick();
 }
 function quickDone(id){
   const t = D.tasks.find(x => x.id === id); if (!t) return;
   call('saveTask', {...t, status:'เสร็จสิ้น', doneDate: t.doneDate || D.today}).then(d => { setData(d); toast('ปิดงานแล้ว'); }).catch(() => {});
+}
+
+/* ---------- นาฬิกา ---------- */
+const TH_DAY = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+function bkkNow(){
+  const p = {}; new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Bangkok', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', second:'2-digit', weekday:'short', hour12:false})
+    .formatToParts(new Date()).forEach(x => p[x.type] = x.value);
+  const iso = `${p.year}-${p.month}-${p.day}`;
+  return {iso, hms:`${p.hour === '24' ? '00' : p.hour}:${p.minute}:${p.second}`, wd: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(p.weekday)};
+}
+function tick(){
+  const n = bkkNow();
+  document.querySelectorAll('[data-clock="hms"]').forEach(el => el.textContent = n.hms);
+  document.querySelectorAll('[data-clock="date"]').forEach(el => el.textContent = 'วัน' + TH_DAY[n.wd] + 'ที่ ' + thDate(n.iso, true));
+  document.querySelectorAll('[data-clock="day"]').forEach(el => el.textContent = 'วัน' + TH_DAY[n.wd] + 'ที่ ' + thDate(n.iso, true));
+  if (D && n.iso !== D.today) { D.today = n.iso; if (view === 'overview') render(); }   // ข้ามเที่ยงคืน อัปเดตวันให้เอง
+}
+setInterval(tick, 1000);
+
+/* ---------- ปฏิทินเล็กในหน้าภาพรวม ---------- */
+let miniMonth = '';
+function miniCal(){
+  if (!miniMonth) miniMonth = D.today.slice(0,7);
+  const [y, mo] = miniMonth.split('-').map(Number);
+  const first = new Date(y, mo-1, 1), start = new Date(y, mo-1, 1 - first.getDay());
+  const cells = Array.from({length:42}, (_, i) => { const d = new Date(start); d.setDate(start.getDate() + i); return d; });
+  const rows = cells[35].getMonth() !== mo-1 ? 35 : 42;
+  const shift = k => { const d = new Date(y, mo-1+k, 1); return `${d.getFullYear()}-${pad(d.getMonth()+1)}`; };
+  return `<div class="mini-h"><b>${thMonth(miniMonth)}</b>
+      <button title="เดือนก่อน" onclick="miniMonth='${shift(-1)}';$('#mini').innerHTML=miniCal()">‹</button>
+      <button title="เดือนนี้" onclick="miniMonth='';$('#mini').innerHTML=miniCal()" style="width:auto;padding:0 8px">วันนี้</button>
+      <button title="เดือนหน้า" onclick="miniMonth='${shift(1)}';$('#mini').innerHTML=miniCal()">›</button></div>
+    <div class="mini-g">${['อา','จ','อ','พ','พฤ','ศ','ส'].map(w => `<span class="w">${w}</span>`).join('')}
+    ${cells.slice(0, rows).map(d => {
+      const iso = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+      const it = calItems(iso).filter(x => x.t ? isOpen(x.t) : !x.done).slice(0,3);
+      return `<button class="${d.getMonth()!==mo-1?'out':''} ${d.getDay()===0?'sun':''} ${iso===D.today?'today':''}" onclick="dayModal('${iso}')" title="${thDate(iso,true)}">${d.getDate()}
+        ${it.length ? `<i>${it.map(x => `<em style="--c:${(sec((x.t||x.r).section)||{}).color}"></em>`).join('')}</i>` : ''}</button>`;
+    }).join('')}</div>`;
 }
 
 /* ---------- ปฏิทิน ---------- */
