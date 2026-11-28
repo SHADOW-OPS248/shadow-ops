@@ -134,6 +134,16 @@ main{width:100%;max-width:1240px;padding:22px clamp(16px,3vw,32px) 100px}
 .mini-g button i em{width:4px;height:4px;border-radius:50%;background:var(--c,var(--khaki))}
 .mini-g button.today i em{background:var(--ink)}
 
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.mcard{background:var(--bg);border:1px solid var(--line);padding:10px 12px 12px}
+.mcard.now{border-color:var(--khaki)}
+.mcard-h{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}
+.mcard-h b{flex:1;font:600 15px var(--disp)}
+.mcard-h span{font-size:12px;color:var(--amber)}
+.mcard .mini-g button{min-height:32px;padding:5px 0 8px;font-size:12.5px}
+.hol{margin-top:8px;font-size:11.5px;color:var(--red);line-height:1.5}
+.cal .n small{font:400 10.5px var(--body)}
+
 /* ----- ปฏิทิน ----- */
 .cal-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
 .cal-head h2{margin:0 auto 0 0;font:600 24px var(--disp)}
@@ -423,7 +433,7 @@ input,select,textarea{border-radius:2px}
 <script>
 /* ===== ตั้งค่าแอปบน GitHub Pages: วางลิงก์เว็บแอป (ลงท้ายด้วย /exec) ไว้ในเครื่องหมายคำพูดด้านล่าง ===== */
 let API_URL = 'https://script.google.com/macros/s/AKfycbyDX16oVVo8PmiRUPn9MeIJJ4nfNIJLPZ6tRwVf0pb1lomSonAp7i1HQLIlFXKmwb1eTA/exec';   // เว้นไว้ได้ ถ้ามีไฟล์ config.json บน GitHub
-const APP_VERSION = '2.1.1';   // เวลาอัปเดตแอป ให้เปลี่ยนเลขนี้และเลขใน version.json ให้ตรงกัน
+const APP_VERSION = '2.2.0';   // เวลาอัปเดตแอป ให้เปลี่ยนเลขนี้และเลขใน version.json ให้ตรงกัน
 /* ======================================================================================== */
 
 const SECTIONS = [
@@ -665,25 +675,46 @@ function tick(){
 setInterval(tick, 1000);
 
 /* ---------- ปฏิทินเล็กในหน้าภาพรวม ---------- */
-let miniMonth = '';
-function miniCal(){
-  if (!miniMonth) miniMonth = D.today.slice(0,7);
-  const [y, mo] = miniMonth.split('-').map(Number);
+/* วันหยุดราชการที่วันที่คงที่ทุกปี (วันหยุดตามจันทรคติและวันหยุดชดเชยประกาศเป็นปี ไม่รวมในนี้) */
+const HOLI = {'01-01':'วันขึ้นปีใหม่','04-06':'วันจักรี','04-13':'วันสงกรานต์','04-14':'วันสงกรานต์','04-15':'วันสงกรานต์',
+  '05-01':'วันแรงงานแห่งชาติ','05-04':'วันฉัตรมงคล','06-03':'วันเฉลิมพระชนมพรรษาพระราชินี','07-28':'วันเฉลิมพระชนมพรรษา ร.10',
+  '08-12':'วันแม่แห่งชาติ','10-13':'วันนวมินทรมหาราช','10-23':'วันปิยมหาราช','12-05':'วันพ่อแห่งชาติ','12-10':'วันรัฐธรรมนูญ','12-31':'วันสิ้นปี'};
+const holi = iso => HOLI[iso.slice(5)] || '';
+function monthGrid(ym){
+  const [y, mo] = ym.split('-').map(Number);
   const first = new Date(y, mo-1, 1), start = new Date(y, mo-1, 1 - first.getDay());
   const cells = Array.from({length:42}, (_, i) => { const d = new Date(start); d.setDate(start.getDate() + i); return d; });
   const rows = cells[35].getMonth() !== mo-1 ? 35 : 42;
-  const shift = k => { const d = new Date(y, mo-1+k, 1); return `${d.getFullYear()}-${pad(d.getMonth()+1)}`; };
-  return `<div class="mini-h"><b>${thMonth(miniMonth)}</b>
-      <button title="เดือนก่อน" onclick="miniMonth='${shift(-1)}';$('#mini').innerHTML=miniCal()">‹</button>
-      <button title="เดือนนี้" onclick="miniMonth='';$('#mini').innerHTML=miniCal()" style="width:auto;padding:0 8px">วันนี้</button>
-      <button title="เดือนหน้า" onclick="miniMonth='${shift(1)}';$('#mini').innerHTML=miniCal()">›</button></div>
-    <div class="mini-g">${['อา','จ','อ','พ','พฤ','ศ','ส'].map(w => `<span class="w">${w}</span>`).join('')}
+  return `<div class="mini-g">${['อา','จ','อ','พ','พฤ','ศ','ส'].map(w => `<span class="w">${w}</span>`).join('')}
     ${cells.slice(0, rows).map(d => {
-      const iso = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+      const iso = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`, h = holi(iso);
       const it = calItems(iso).filter(x => x.t ? isOpen(x.t) : !x.done).slice(0,3);
-      return `<button class="${d.getMonth()!==mo-1?'out':''} ${d.getDay()===0?'sun':''} ${iso===D.today?'today':''}" onclick="dayModal('${iso}')" title="${thDate(iso,true)}">${d.getDate()}
+      return `<button class="${d.getMonth()!==mo-1?'out':''} ${d.getDay()===0||d.getDay()===6||h?'sun':''} ${iso===D.today?'today':''}" onclick="dayModal('${iso}')" title="${thDate(iso,true)}${h?' · '+h:''}">${d.getDate()}
         ${it.length ? `<i>${it.map(x => `<em style="--c:${(sec((x.t||x.r).section)||{}).color}"></em>`).join('')}</i>` : ''}</button>`;
     }).join('')}</div>`;
+}
+function addMonths(ym, k){ const [y, m] = ym.split('-').map(Number); const d = new Date(y, m-1+k, 1); return `${d.getFullYear()}-${pad(d.getMonth()+1)}`; }
+function monthHolidays(ym){
+  const [y, m] = ym.split('-').map(Number), n = new Date(y, m, 0).getDate(), out = [];
+  for (let d = 1; d <= n; d++) { const iso = `${ym}-${pad(d)}`; if (holi(iso)) out.push(`${d} ${holi(iso)}`); }
+  return out;
+}
+function monthsPanel(count, from){
+  from = from || D.today.slice(0,7);
+  return `<div class="months">${Array.from({length:count}, (_, i) => addMonths(from, i)).map(ym => {
+    const due = D.tasks.filter(t => isOpen(t) && String(t.due).slice(0,7) === ym).length, hs = monthHolidays(ym);
+    return `<div class="mcard ${ym===D.today.slice(0,7)?'now':''}"><div class="mcard-h"><b>${thMonth(ym)}</b><span>${due ? 'งานครบกำหนด ' + due : ''}</span></div>${monthGrid(ym)}
+      ${hs.length ? `<div class="hol">${hs.map(esc).join(' · ')}</div>` : ''}</div>`;
+  }).join('')}</div>`;
+}
+let miniMonth = '';
+function miniCal(){
+  if (!miniMonth) miniMonth = D.today.slice(0,7);
+  return `<div class="mini-h"><b>${thMonth(miniMonth)}</b>
+      <button title="เดือนก่อน" onclick="miniMonth='${addMonths(miniMonth,-1)}';$('#mini').innerHTML=miniCal()">‹</button>
+      <button title="เดือนนี้" onclick="miniMonth='';$('#mini').innerHTML=miniCal()" style="width:auto;padding:0 8px">วันนี้</button>
+      <button title="เดือนหน้า" onclick="miniMonth='${addMonths(miniMonth,1)}';$('#mini').innerHTML=miniCal()">›</button></div>
+    ${monthGrid(miniMonth)}`;
 }
 
 /* ---------- ปฏิทิน ---------- */
@@ -694,15 +725,29 @@ function calItems(iso){
   D.routine.forEach((r, i) => { if (Number(r.dueDay) === dn) items.push({r, i, done: isChecked(r.section, r.item, m)}); });
   return items;
 }
+let calMode = 'month';
+function calModeBar(){
+  return `<div class="seg">${[['month','เดือนเดียว'],['3','3 เดือน'],['6','6 เดือน'],['12','ทั้งปี']].map(([k,l]) => `<button class="${calMode===k?'on':''}" onclick="calMode='${k}';render()">${l}</button>`).join('')}</div>`;
+}
 function renderCalendar(){
   if (!calMonth) calMonth = D.today.slice(0,7);
+  if (calMode !== 'month') {
+    const n = Number(calMode);
+    $('#main').innerHTML = `<div class="cal-head"><h2>${thMonth(calMonth)} – ${thMonth(addMonths(calMonth, n-1))}</h2>${calModeBar()}
+      <button class="btn" onclick="calMonth='${addMonths(calMonth,-n)}';render()">‹ ก่อนหน้า</button>
+      <button class="btn" onclick="calMonth='';render()">เดือนนี้</button>
+      <button class="btn" onclick="calMonth='${addMonths(calMonth,n)}';render()">ถัดไป ›</button></div>
+      ${monthsPanel(n, calMonth)}
+      <p class="dim" style="margin-top:10px">จุดสีคืองานที่ครบกำหนดวันนั้น ตัวเลขสีแดงคือเสาร์ อาทิตย์ และวันหยุดราชการที่วันที่คงที่ (วันหยุดตามจันทรคติและวันหยุดชดเชยยังไม่รวม) กดวันไหนก็ดูรายการได้</p>`;
+    return;
+  }
   const [y, mo] = calMonth.split('-').map(Number);
   const first = new Date(y, mo-1, 1), start = new Date(y, mo-1, 1 - first.getDay());
   const cells = Array.from({length:42}, (_, i) => { const d = new Date(start); d.setDate(start.getDate() + i); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; });
   const rows = cells[35].slice(0,7) !== calMonth && cells[28].slice(0,7) !== calMonth ? 28 : cells[35].slice(0,7) !== calMonth ? 35 : 42;
   const shift = k => { const d = new Date(y, mo-1+k, 1); return `${d.getFullYear()}-${pad(d.getMonth()+1)}`; };
   $('#main').innerHTML = `
-    <div class="cal-head"><h2>${thMonth(calMonth)}</h2>
+    <div class="cal-head"><h2>${thMonth(calMonth)}</h2>${calModeBar()}
       <button class="btn" onclick="calMonth='${shift(-1)}';render()">‹ เดือนก่อน</button>
       <button class="btn" onclick="calMonth='';render()">เดือนนี้</button>
       <button class="btn" onclick="calMonth='${shift(1)}';render()">เดือนหน้า ›</button></div>
@@ -710,7 +755,7 @@ function renderCalendar(){
     ${cells.slice(0, rows).map(iso => {
       const it = calItems(iso);
       return `<button class="day ${iso.slice(0,7)!==calMonth?'out':''} ${iso===D.today?'today':''}" onclick="dayModal('${iso}')">
-        <span class="n">${Number(iso.slice(8))}</span>
+        <span class="n">${Number(iso.slice(8))}${holi(iso) ? ` <small class="t-red">${esc(holi(iso))}</small>` : ''}</span>
         ${it.slice(0,3).map(x => x.t
           ? `<span class="chip ${isOpen(x.t)&&daysTo(x.t.due)<0?'over':''}" style="--c:${(sec(x.t.section)||{}).color}">${isOpen(x.t)?'':'✓ '}${esc(x.t.type)}</span>`
           : `<span class="chip rt" style="--c:${(sec(x.r.section)||{}).color}">${x.done?'✓ ':''}${esc(x.r.item)}</span>`).join('')}
@@ -1837,6 +1882,8 @@ function renderSystem(){
       <div class="stat"><b>${st.siteVersion ? 'v' + esc(st.siteVersion) : '–'}</b><span>บน GitHub</span></div>
       <div class="act"><button class="btn" onclick="checkUpdate(true)">ตรวจหาเวอร์ชันใหม่</button></div>
     </div></section>
+  <section class="panel"><div class="panel-head"><h3>ปฏิทินเดือนนี้และเดือนข้างหน้า</h3><button class="ghost" onclick="calMode='3';calMonth='';go('calendar')">เปิดหน้าปฏิทิน</button></div>
+    <div style="padding:12px 14px">${monthsPanel(3)}</div></section>
   <section class="panel"><div class="panel-head"><h3>ติดตั้งอัปเดต</h3></div><div class="attach" style="padding-top:14px" id="pkgZone">${pkgBody()}</div></section>
   <section class="panel"><div class="panel-head"><h3>เชื่อมต่อ GitHub · ตั้งครั้งเดียว</h3><span class="dim">${UPD_ST ? (st.hasToken ? '<span class="t-green">● เชื่อมต่อแล้ว</span>' : '<span class="t-amber">● ยังไม่ได้ใส่ token</span>') : 'กำลังตรวจ…'}</span></div>
     <div class="form">
