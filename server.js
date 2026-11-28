@@ -3,7 +3,7 @@
  * ไฟล์นี้อยู่บน GitHub: Code.gs ใน Apps Script จะดึงไปทำงานเอง แก้ที่นี่ที่เดียว
  * BOOT = { ACCESS_CODE, OWNER, REPO, VERSION, fetchText(path), clearCache() } ส่งมาจาก Code.gs
  */
-const SERVER_VERSION = '2.1.1';
+const SERVER_VERSION = '2.3.0';
 const TZ = 'Asia/Bangkok';
 
 const SH = {
@@ -13,7 +13,9 @@ const SH = {
   ROUTINE: 'งานประจำเดือน',
   CHECKS: 'เช็กลิสต์',
   SETTINGS: 'ตั้งค่า',
-  FILES: 'ไฟล์แนบ'
+  FILES: 'ไฟล์แนบ',
+  DOCS: 'เอกสาร',
+  PEOPLE: 'บุคคลจ่ายตรง'
 };
 
 const HEAD = {};
@@ -24,6 +26,8 @@ HEAD[SH.ROUTINE]  = ['section', 'item', 'dueDay'];
 HEAD[SH.CHECKS]   = ['month', 'section', 'item', 'doneAt'];
 HEAD[SH.SETTINGS] = ['key', 'value'];
 HEAD[SH.FILES]    = ['id', 'taskId', 'name', 'url', 'fileId', 'size', 'uploadedAt'];
+HEAD[SH.PEOPLE]   = ['id', 'name', 'idNo', 'position', 'inType', 'inDate', 'inFrom', 'inOrder', 'outType', 'outDate', 'outTo', 'outOrder', 'pay', 'note', 'updatedAt'];
+HEAD[SH.DOCS]     = ['id', 'kind', 'title', 'docNo', 'data', 'status', 'token', 'reviewer', 'log', 'createdAt', 'updatedAt'];
 
 const SECTIONS = ['จ่ายตรง', 'งบประมาณ', 'ตรวจร่างกาย', 'จัดเวรยาม'];
 
@@ -84,8 +88,13 @@ const API = {
   toggleCheck: toggleCheck, addRoutine: addRoutine, deleteRoutine: deleteRoutine, saveSetting: saveSetting,
   importRows: importRows, uploadFile: uploadFile, removeFile: removeFile,
   aiStatus: aiStatus, setAiKey: setAiKey, aiChat: aiChat, aiSpeak: aiSpeak, aiAct: aiAct,
-  updateStatus: updateStatus, setUpdateConfig: setUpdateConfig, installUpdate: installUpdate
+  updateStatus: updateStatus, setUpdateConfig: setUpdateConfig, installUpdate: installUpdate,
+  saveDoc: saveDoc, deleteDoc: deleteDoc, sendReview: sendReview, setDocStatus: setDocStatus, revokeReview: revokeReview,
+  reviewGet: reviewGet, reviewSubmit: reviewSubmit, savePerson: savePerson, deletePerson: deletePerson
 };
+
+/* คำสั่งที่ผู้ตรวจ (หน่วยเหนือ) เรียกได้โดยไม่ต้องมีรหัสเข้าใช้ ต้องมีรหัสลิงก์ของเอกสารนั้นแทน */
+const PUBLIC = { reviewGet: reviewGet, reviewSubmit: reviewSubmit };
 
 function api_(fn, args) {
   setup_();
@@ -101,6 +110,7 @@ function doPost(e) {
   try {
     setup_();
     const req = JSON.parse(e.postData.contents || '{}');
+    if (PUBLIC[req.fn]) return out({ ok: true, data: PUBLIC[req.fn].apply(null, req.args || []) });
     if (!req.key || String(req.key) !== accessKey_()) return out({ ok: false, error: 'KEY' });
     const fn = API[req.fn];
     if (!fn) return out({ ok: false, error: 'ไม่รู้จักคำสั่ง' });
@@ -175,6 +185,8 @@ function getAll() {
     routine: read_(SH.ROUTINE),
     checks: read_(SH.CHECKS),
     files: read_(SH.FILES),
+    docs: read_(SH.DOCS),
+    people: read_(SH.PEOPLE),
     settings: settings,
     today: Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd')
   };
@@ -375,6 +387,158 @@ function saveSetting(key, value) {
   return getAll();
 }
 
+/* ---------- ทะเบียนบุคคลจ่ายตรง: เข้า-ออก เงินเพิ่ม และหลักฐานคำสั่ง ---------- */
+
+function savePerson(obj) {
+  obj = obj || {};
+  if (!String(obj.name || '').trim()) throw new Error('ใส่ยศ-ชื่อก่อน');
+  return withLock_(function () {
+    const sh = sheet_(SH.PEOPLE);
+    if (!obj.id) obj.id = newId_();
+    obj.updatedAt = now_();
+    const pay = typeof obj.pay === 'string' ? obj.pay : JSON.stringify(obj.pay || []);
+    const row = HEAD[SH.PEOPLE].map(function (k) { return k === 'pay' ? big_(pay) : safe_(obj[k]); });
+    const r = findRow_(sh, obj.id);
+    if (r > 0) sh.getRange(r, 1, 1, row.length).setValues([row]);
+    else sh.appendRow(row);
+    const d = getAll();
+    d.lastId = obj.id;
+    return d;
+  });
+}
+
+function deletePerson(id) {
+  withLock_(function () { deleteById_(SH.PEOPLE, id); });
+  return getAll();
+}
+
+/* ---------- งานเอกสาร: ร่าง ส่งหน่วยเหนือตรวจ ลงนาม ---------- */
+
+const DOC_STATUS = ['ร่าง', 'รอตรวจ', 'ส่งแก้ไข', 'ผ่านการตรวจ', 'ลงนามแล้ว'];
+
+function big_(v) {
+  let s = v === null || v === undefined ? '' : String(v);
+  if (s.length > 45000) throw new Error('เอกสารยาวเกินไป (เกิน 45,000 ตัวอักษร) แบ่งเป็นหลายฉบับ');
+  if (/^[=+@]/.test(s)) s = "'" + s;
+  return s;
+}
+
+function docGet_(id) {
+  const sh = sheet_(SH.DOCS), r = findRow_(sh, id);
+  if (r < 0) return null;
+  const vals = sh.getRange(r, 1, 1, HEAD[SH.DOCS].length).getValues()[0], o = {};
+  HEAD[SH.DOCS].forEach(function (k, i) { o[k] = fmt_(vals[i]); });
+  return o;
+}
+
+function docPut_(o) {
+  const sh = sheet_(SH.DOCS);
+  o.updatedAt = now_();
+  const row = HEAD[SH.DOCS].map(function (k) { return k === 'data' || k === 'log' ? big_(o[k]) : safe_(o[k]); });
+  const r = findRow_(sh, o.id);
+  if (r > 0) sh.getRange(r, 1, 1, row.length).setValues([row]);
+  else sh.appendRow(row);
+}
+
+function logPush_(o, by, act, text) {
+  let l = [];
+  try { l = JSON.parse(o.log || '[]'); } catch (e) {}
+  l.push({ at: now_(), by: String(by || '').slice(0, 100), act: act, text: String(text || '').slice(0, 3000) });
+  o.log = JSON.stringify(l.slice(-40));
+}
+
+function withDoc_(o) {
+  const d = getAll();
+  d.lastDoc = o.id;
+  d.lastToken = o.token || '';
+  return d;
+}
+
+function saveDoc(obj) {
+  obj = obj || {};
+  return withLock_(function () {
+    let o = obj.id ? docGet_(obj.id) : null;
+    if (!o) o = { id: newId_(), status: 'ร่าง', log: '[]', createdAt: now_() };
+    o.kind = obj.kind || 'memo';
+    o.title = obj.title || '(ไม่มีชื่อเรื่อง)';
+    o.docNo = obj.docNo || '';
+    o.data = typeof obj.data === 'string' ? obj.data : JSON.stringify(obj.data || {});
+    if (o.status === 'ส่งแก้ไข' && obj.revised) { o.status = 'ร่าง'; logPush_(o, 'เจ้าของเรื่อง', 'แก้ไขแล้ว', ''); }
+    docPut_(o);
+    return withDoc_(o);
+  });
+}
+
+function deleteDoc(id) {
+  withLock_(function () { deleteById_(SH.DOCS, id); });
+  return getAll();
+}
+
+function sendReview(id, reviewer, note) {
+  return withLock_(function () {
+    const o = docGet_(id);
+    if (!o) throw new Error('ไม่พบเอกสาร บันทึกก่อนส่งตรวจ');
+    if (!o.token) o.token = Utilities.getUuid().replace(/-/g, '');
+    o.status = 'รอตรวจ';
+    o.reviewer = reviewer || o.reviewer || '';
+    logPush_(o, 'เจ้าของเรื่อง', 'ส่งตรวจ', (o.reviewer ? 'ถึง ' + o.reviewer + ' ' : '') + (note || ''));
+    docPut_(o);
+    return withDoc_(o);
+  });
+}
+
+function setDocStatus(id, status, note) {
+  if (DOC_STATUS.indexOf(status) < 0) throw new Error('สถานะไม่ถูกต้อง');
+  return withLock_(function () {
+    const o = docGet_(id);
+    if (!o) throw new Error('ไม่พบเอกสาร');
+    o.status = status;
+    logPush_(o, 'เจ้าของเรื่อง', status, note || '');
+    docPut_(o);
+    return withDoc_(o);
+  });
+}
+
+function revokeReview(id) {
+  return withLock_(function () {
+    const o = docGet_(id);
+    if (!o) throw new Error('ไม่พบเอกสาร');
+    o.token = '';
+    if (o.status === 'รอตรวจ') o.status = 'ร่าง';
+    logPush_(o, 'เจ้าของเรื่อง', 'ยกเลิกลิงก์ตรวจ', '');
+    docPut_(o);
+    return withDoc_(o);
+  });
+}
+
+function reviewDoc_(id, token) {
+  const o = docGet_(String(id || ''));
+  if (!o || !o.token || o.token !== String(token || '')) throw new Error('ลิงก์ตรวจเอกสารไม่ถูกต้อง หรือเจ้าของเรื่องยกเลิกลิงก์แล้ว');
+  return o;
+}
+
+function reviewGet(id, token) {
+  const o = reviewDoc_(id, token);
+  return { id: o.id, kind: o.kind, title: o.title, docNo: o.docNo, data: o.data, status: o.status,
+    reviewer: o.reviewer, log: o.log, updatedAt: o.updatedAt, unit: setting_('unit') || '' };
+}
+
+function reviewSubmit(id, token, name, decision, comment) {
+  name = String(name || '').trim();
+  if (!name) throw new Error('กรุณาใส่ยศ-ชื่อผู้ตรวจ');
+  const act = { 'ผ่าน': 'ผ่านการตรวจ', 'แก้ไข': 'ส่งแก้ไข', 'ความเห็น': '' }[decision];
+  if (act === undefined) throw new Error('ไม่รู้จักผลการตรวจ');
+  if (decision === 'แก้ไข' && !String(comment || '').trim()) throw new Error('ส่งกลับแก้ไข ต้องเขียนว่าให้แก้ตรงไหน');
+  withLock_(function () {
+    const o = reviewDoc_(id, token);
+    if (o.status === 'ลงนามแล้ว') throw new Error('เอกสารนี้ลงนามแล้ว');
+    if (act) o.status = act;
+    logPush_(o, name, decision === 'ผ่าน' ? 'ผ่านการตรวจ' : decision === 'แก้ไข' ? 'ส่งกลับแก้ไข' : 'ความเห็น', comment);
+    docPut_(o);
+  });
+  return reviewGet(id, token);
+}
+
 /* ---------- นำเข้าไฟล์ Excel / CSV ---------- */
 
 function newId_() {
@@ -479,10 +643,13 @@ function subFolder_(parent, name) {
 
 function uploadFile(taskId, name, mime, b64) {
   const task = read_(SH.TASKS).filter(function (t) { return t.id === taskId; })[0];
-  if (!task) throw new Error('ไม่พบงานที่จะแนบไฟล์');
+  const person = task ? null : read_(SH.PEOPLE).filter(function (p) { return p.id === taskId; })[0];
+  if (!task && !person) throw new Error('ไม่พบงานหรือบุคคลที่จะแนบไฟล์');
   const bytes = Utilities.base64Decode(String(b64 || ''));
   if (bytes.length > 20 * 1024 * 1024) throw new Error('ไฟล์ใหญ่เกิน 20 MB');
-  const folder = subFolder_(subFolder_(rootFolder_(), task.section), task.type || 'อื่น ๆ');
+  const folder = task
+    ? subFolder_(subFolder_(rootFolder_(), task.section), task.type || 'อื่น ๆ')
+    : subFolder_(subFolder_(subFolder_(rootFolder_(), 'จ่ายตรง'), 'แฟ้มบุคคล (หลักฐาน สตน.ทบ.)'), String(person.name || person.id).slice(0, 100));
   const fname = String(name || 'ไฟล์').slice(0, 200);
   const file = folder.createFile(Utilities.newBlob(bytes, mime || 'application/octet-stream', fname));
   withLock_(function () {
@@ -567,6 +734,7 @@ function aiChat(req) {
     generationConfig: { maxOutputTokens: 4096 }
   };
   if (req.search) body.tools = [{ google_search: {} }];
+  else if (req.plain) { /* ร่างข้อความอย่างเดียว ไม่ต้องสั่งงานในระบบ */ }
   else body.tools = [{ functionDeclarations: AI_TOOLS }];
   const errs = [];
   for (let i = 0; i < AI_MODELS.length; i++) {
