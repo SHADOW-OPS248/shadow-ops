@@ -3,7 +3,7 @@
  * ไฟล์นี้อยู่บน GitHub: Code.gs ใน Apps Script จะดึงไปทำงานเอง แก้ที่นี่ที่เดียว
  * BOOT = { ACCESS_CODE, OWNER, REPO, VERSION, fetchText(path), clearCache() } ส่งมาจาก Code.gs
  */
-const SERVER_VERSION = '2.0.0';
+const SERVER_VERSION = '2.1.1';
 const TZ = 'Asia/Bangkok';
 
 const SH = {
@@ -508,8 +508,8 @@ function removeFile(id) {
  * ตั้งคีย์ได้จากหน้าแชตในแอป ปุ่ม "ตั้งค่า AI"
  */
 
-const AI_MODELS = ['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.5-flash-lite'];
-const TTS_MODEL = 'gemini-2.5-flash-preview-tts';
+const AI_MODELS = ['gemini-flash-latest', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
+const TTS_MODELS = ['gemini-3.1-flash-tts-preview', 'gemini-2.5-flash-preview-tts'];
 
 function aiKey_() {
   return PropertiesService.getScriptProperties().getProperty('GEMINI_KEY') || '';
@@ -564,11 +564,11 @@ function aiChat(req) {
   const body = {
     systemInstruction: { parts: [{ text: String(req.system || '') }] },
     contents: contents,
-    generationConfig: { temperature: 0.6, maxOutputTokens: 4096 }
+    generationConfig: { maxOutputTokens: 4096 }
   };
   if (req.search) body.tools = [{ google_search: {} }];
   else body.tools = [{ functionDeclarations: AI_TOOLS }];
-  let lastErr = null;
+  const errs = [];
   for (let i = 0; i < AI_MODELS.length; i++) {
     try {
       const json = gemini_(AI_MODELS[i], body);
@@ -588,11 +588,11 @@ function aiChat(req) {
       return { text: text || (actions.length ? 'เตรียมรายการไว้ให้แล้ว ตรวจแล้วกดยืนยันด้านล่างได้เลย' : '(ไม่มีคำตอบ ลองถามใหม่อีกครั้ง)'),
         sources: sources, actions: actions, model: AI_MODELS[i] };
     } catch (e) {
-      lastErr = e;
-      if (e.code === 400 && !/model/i.test(e.message)) break;   // คำขอผิด ไม่ต้องลองรุ่นอื่น
+      errs.push(AI_MODELS[i] + ': ' + e.message);
+      if (e.code === 401 || /API key/i.test(e.message)) break;   // คีย์ผิด ลองรุ่นอื่นก็ไม่ผ่าน
     }
   }
-  throw lastErr || new Error('AI ไม่ตอบ');
+  throw new Error(errs.length ? errs[0] + (errs.length > 1 ? ' (ลองรุ่นอื่นแล้ว ' + errs.length + ' รุ่น)' : '') : 'AI ไม่ตอบ');
 }
 
 /* ----- ให้ AI สั่งงานในระบบ (ผู้ใช้ต้องกดยืนยันก่อนทุกครั้ง) ----- */
@@ -671,13 +671,25 @@ function aiAct(action) {
 /** อ่านออกเสียง: คืนเสียง PCM 24000 Hz เป็น base64 ให้แอปแปลงเป็น WAV */
 function aiSpeak(text, voice, style) {
   const say = (style ? style + ': ' : '') + String(text || '').slice(0, 1500);
-  const json = gemini_(TTS_MODEL, {
+  let json = null, err = null;
+  for (let i = 0; i < TTS_MODELS.length && !json; i++) {
+    try { json = gemini_(TTS_MODELS[i], ttsBody_(say, voice)); } catch (e) { err = e; }
+  }
+  if (!json) throw err || new Error('เสียง AI ใช้ไม่ได้');
+  return ttsAudio_(json);
+}
+
+function ttsBody_(say, voice) {
+  return {
     contents: [{ parts: [{ text: say }] }],
     generationConfig: {
       responseModalities: ['AUDIO'],
       speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice || 'Puck' } } }
     }
-  });
+  };
+}
+
+function ttsAudio_(json) {
   const part = (((json.candidates || [])[0] || {}).content || {}).parts || [];
   const audio = part.filter(function (p) { return p.inlineData; })[0];
   if (!audio) throw new Error('ไม่ได้เสียงกลับมา');
